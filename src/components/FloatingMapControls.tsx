@@ -86,7 +86,7 @@ export function FloatingMapControls({
     sheetMode === "stop" || sheetMode === "vehicle"
       ? "calc(min(68dvh, 34rem) + 0.75rem)"
       : sheetMode === "tray"
-        ? "calc(13.5rem + env(safe-area-inset-bottom, 0px))"
+        ? "calc(15.5rem + env(safe-area-inset-bottom, 0px))"
         : "calc(1.75rem + env(safe-area-inset-bottom, 0px))";
 
   const sheetIsOpen = sheetMode === "stop" || sheetMode === "vehicle";

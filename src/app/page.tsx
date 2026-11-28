@@ -594,7 +594,7 @@ export default function HomePage() {
         <div
           className="fixed inset-x-0 z-[1060] mx-auto w-full max-w-md px-3.5"
           style={{
-            top: "calc(env(safe-area-inset-top, 0px) + 6.25rem)",
+            top: "calc(env(safe-area-inset-top, 0px) + 7rem)",
           }}
         >
           <div
@@ -742,8 +742,8 @@ export default function HomePage() {
             )}
 
             {quickSuggestions.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+              <div className="no-scrollbar mt-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto">
+                <span className="shrink-0 text-[11px] font-medium text-slate-400 dark:text-slate-500">
                   Sugestões:
                 </span>
                 {quickSuggestions.map((line) => {
@@ -753,7 +753,7 @@ export default function HomePage() {
                       key={line}
                       type="button"
                       onClick={() => toggleFavorite(line)}
-                      className="inline-flex min-h-[34px] items-center rounded-full border border-slate-200/80 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      className="inline-flex min-h-[34px] shrink-0 items-center rounded-full border border-slate-200/80 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       + {isBrt ? `BRT ${line}` : line}
                     </button>
@@ -770,7 +770,7 @@ export default function HomePage() {
         <div
           className="fixed inset-x-0 z-[1045] mx-auto w-full max-w-md px-3.5"
           style={{
-            top: "calc(env(safe-area-inset-top, 0px) + 6.25rem)",
+            top: "calc(env(safe-area-inset-top, 0px) + 7rem)",
           }}
         >
           <div
