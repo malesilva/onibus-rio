@@ -1,0 +1,7 @@
+node_modules/
+.next/
+out/
+.gtfs-tmp/
+*.tsbuildinfo
+.env*.local
+npm-debug.log*

@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light dark;
+  --target-size: 24px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-block-size: 100dvh;
+  background: #f6f6f3;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background: #121a24;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+:where(button, [role="button"]) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+}
+
+/* Native non-modal bottom sheet dialog: never set unconditional display */
+dialog.rio-sheet {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  inset-block-start: auto;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  inline-size: 100%;
+  max-inline-size: 32rem;
+  max-block-size: min(68dvh, 34rem);
+  z-index: 1100;
+  overscroll-behavior: contain;
+}
+
+dialog.rio-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Hide scrollbars on horizontal favorite chips strip while staying scrollable */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Leaflet overrides for clean aero mobile UI */
+.leaflet-container {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  background: #f6f6f3;
+  outline: none;
+}
+
+html[data-theme="dark"] .leaflet-container {
+  background: #121a24;
+}
+
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  color: #94a3b8 !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(8px);
+  padding: 2px 6px !important;
+  border-radius: 8px 0 0 0;
+  margin-bottom: var(--safe-bottom) !important;
+}
+
+html[data-theme="dark"] .leaflet-control-attribution {
+  color: #64748b !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+}
+
+.leaflet-control-attribution a {
+  color: #64748b !important;
+}
+
+html[data-theme="dark"] .leaflet-control-attribution a {
+  color: #94a3b8 !important;
+}
+
+/* Pulsing blue user location dot */
+@keyframes rio-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.rio-user-pulse {
+  animation: rio-pulse 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+/* Smooth bus marker transition */
+.rio-bus-marker {
+  transition: transform 0.6s linear;
+}
