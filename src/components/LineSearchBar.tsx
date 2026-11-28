@@ -156,9 +156,9 @@ export function LineSearchBar({
     <header
       className="pointer-events-none fixed inset-x-0 top-0 z-[1050] mx-auto w-full max-w-lg"
       style={{
-        paddingTop: "max(0.875rem, env(safe-area-inset-top, 0px))",
-        paddingLeft: "max(0.875rem, env(safe-area-inset-left, 0px))",
-        paddingRight: "max(0.875rem, env(safe-area-inset-right, 0px))",
+        paddingTop: "calc(env(safe-area-inset-top, 0px) + 1rem)",
+        paddingLeft: "calc(env(safe-area-inset-left, 0px) + 0.875rem)",
+        paddingRight: "calc(env(safe-area-inset-right, 0px) + 0.875rem)",
       }}
     >
       <div className="pointer-events-auto">

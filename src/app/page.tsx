@@ -545,7 +545,7 @@ export default function HomePage() {
         : "none";
 
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-[#F6F6F3] dark:bg-[#121A24]">
+    <main className="fixed inset-0 w-full overflow-hidden bg-[#F6F6F3] dark:bg-[#121A24]">
       {/* Fullscreen Interactive Leaflet + Clean Aero Vector Map */}
       <BusMap
         visibleLineDetails={visibleLineDetails}
@@ -594,7 +594,7 @@ export default function HomePage() {
         <div
           className="fixed inset-x-0 z-[1060] mx-auto w-full max-w-md px-3.5"
           style={{
-            top: "calc(5.25rem + env(safe-area-inset-top, 0px))",
+            top: "calc(env(safe-area-inset-top, 0px) + 6.25rem)",
           }}
         >
           <div
@@ -770,7 +770,7 @@ export default function HomePage() {
         <div
           className="fixed inset-x-0 z-[1045] mx-auto w-full max-w-md px-3.5"
           style={{
-            top: "calc(5.25rem + env(safe-area-inset-top, 0px))",
+            top: "calc(env(safe-area-inset-top, 0px) + 6.25rem)",
           }}
         >
           <div

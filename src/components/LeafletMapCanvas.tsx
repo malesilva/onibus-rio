@@ -581,7 +581,7 @@ export default function LeafletMapCanvas({
       ref={containerRef}
       role="region"
       aria-label="Mapa interativo de ônibus do Rio de Janeiro"
-      className="h-dvh w-full"
+      className="h-full w-full"
     />
   );
 }

@@ -14,7 +14,7 @@ import type { SavedPlacesState } from "@/hooks/useSavedPlaces";
 const LeafletMapCanvas = dynamic(() => import("./LeafletMapCanvas"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-dvh w-full items-center justify-center bg-[#f6f6f3] text-sm font-medium text-slate-500 dark:bg-[#121a24] dark:text-slate-400">
+    <div className="flex h-full w-full items-center justify-center bg-[#f6f6f3] text-sm font-medium text-slate-500 dark:bg-[#121a24] dark:text-slate-400">
       Carregando mapa do Rio de Janeiro...
     </div>
   ),
