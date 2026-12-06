@@ -12,15 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { SavedPlace, SavedPlaceKind } from "@/hooks/useSavedPlaces";
-
-interface GeocodeSuggestion {
-  id: string;
-  title: string;
-  subtitle: string;
-  fullAddress: string;
-  lat: number;
-  lng: number;
-}
+import type { GeocodeSuggestion } from "@/lib/types";
 
 interface SavedPlaceModalProps {
   kind: SavedPlaceKind | null;
@@ -194,20 +186,42 @@ export function SavedPlaceModal({
               />
               <input
                 ref={inputRef}
-                type="search"
+                type="text"
+                inputMode="search"
+                autoComplete="street-address"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ex: Rua Barata Ribeiro 200, Copacabana"
-                aria-label={`Digite o ${title.toLowerCase()}`}
+                placeholder="Ex: Rua Doutor Agra, 80, Catumbi, Rio de Janeiro - RJ"
+                aria-label={`Digite o ${title.toLowerCase()} completo`}
                 className="w-full bg-transparent px-3 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
               />
-              {isSearching && (
+              {isSearching ? (
                 <Loader2
                   aria-hidden="true"
                   className="mr-3 h-4 w-4 shrink-0 animate-spin text-blue-500"
                 />
+              ) : (
+                query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      setResults([]);
+                      inputRef.current?.focus();
+                    }}
+                    aria-label="Limpar endereço"
+                    className="mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-700"
+                  >
+                    <X aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+                )
               )}
             </div>
+
+            <p className="px-1 text-[11px] text-slate-500 dark:text-slate-400">
+              Inclua rua, número e bairro para localização exata no mapa e nos
+              trajetos.
+            </p>
 
             <button
               type="button"
@@ -269,6 +283,16 @@ export function SavedPlaceModal({
                 ))}
               </ul>
             )}
+
+            {results.length === 0 &&
+              !isSearching &&
+              query.trim().length >= 4 &&
+              query.trim() !== currentPlace?.address && (
+                <p className="px-2 py-3 text-center text-xs text-slate-400">
+                  Nenhum endereço encontrado. Tente incluir rua, número e bairro
+                  no Rio.
+                </p>
+              )}
 
             {currentPlace && (
               <button

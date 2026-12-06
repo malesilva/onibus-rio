@@ -11,7 +11,8 @@ import type {
   AggregatedStop,
   LineDetailData,
   LiveVehicle,
-  MapStyleId,
+  RouteOption,
+  TripPlace,
 } from "@/lib/types";
 import type { UserLocation } from "@/hooks/useGeolocation";
 import type { SavedPlacesState } from "@/hooks/useSavedPlaces";
@@ -33,12 +34,14 @@ interface LeafletMapCanvasProps {
   aggregatedStops: AggregatedStop[];
   vehicles: LiveVehicle[];
   lineColors: Record<string, string>;
-  mapStyle: MapStyleId;
   isDark: boolean;
   selectedStopId: string | null;
   selectedVehicleId: string | null;
   userLocation: UserLocation | null;
   savedPlaces: SavedPlacesState;
+  activeRouteOption: RouteOption | null;
+  routeOrigin: TripPlace | null;
+  routeDestination: TripPlace | null;
   cameraCommand: MapCameraCommand | null;
   onSelectStop: (stop: AggregatedStop) => void;
   onSelectVehicle: (vehicle: LiveVehicle) => void;
@@ -57,45 +60,11 @@ function supportsWebGL(): boolean {
   }
 }
 
-function createBaseLayer(style: MapStyleId, isDark: boolean): L.Layer {
-  const cartoApiKey = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim();
-
-  if (style === "carto-positron" && cartoApiKey) {
-    const variant = isDark ? "dark_all" : "light_all";
-    return L.tileLayer(
-      `https://{s}.basemaps.cartocdn.com/${variant}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoApiKey)}`,
-      {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OSM</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>',
-        subdomains: "abcd",
-        maxZoom: 20,
-      }
-    );
-  }
-
-  if (style === "esri-topo") {
-    return L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
-      {
-        attribution:
-          'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a>',
-        maxZoom: 19,
-      }
-    );
-  }
-
-  if (style === "esri-satellite") {
-    return L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      {
-        attribution:
-          'Imagery &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a>',
-        maxZoom: 19,
-      }
-    );
-  }
-
-  // Default: Aero Neutral vector map (light or night mode, buildings hidden below z=16.5)
+/**
+ * Always renders the clean Aero Neutral vector map (light or dark).
+ * Falls back to Esri Light/Dark Gray only on devices without WebGL.
+ */
+function createAeroNeutralLayer(isDark: boolean): L.Layer {
   if (supportsWebGL()) {
     setWorkerUrl("/api/map-worker");
     return maplibreGL({
@@ -105,7 +74,6 @@ function createBaseLayer(style: MapStyleId, isDark: boolean): L.Layer {
     });
   }
 
-  // Non-WebGL graceful fallback: Esri Dark Gray or Light Gray
   const baseCanvas = isDark
     ? "World_Dark_Gray_Base"
     : "World_Light_Gray_Base";
@@ -177,7 +145,6 @@ function createBusDivIcon(
         "></span>`
       : "";
 
-  // Bus body painted in the exact consortium & route color so bus color === route color
   const busSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;">
     <rect x="3.5" y="3" width="17" height="15" rx="3.5" fill="${color}"/>
     <rect x="6" y="5.5" width="12" height="5.5" rx="1.4" fill="#ffffff" fill-opacity="0.92"/>
@@ -224,7 +191,6 @@ function createStopDivIcon(isSelected: boolean): L.DivIcon {
     ? "box-shadow: 0 0 0 2px #ffffff, 0 0 0 6px rgba(37,99,235,0.22), 0 4px 10px rgba(15,23,42,0.2);"
     : "box-shadow: 0 0 0 1.5px #ffffff, 0 2px 6px rgba(15,23,42,0.18);";
 
-  // Clean, simple blue bus-stop road sign with crisp white bus silhouette
   const busGlyph = `<svg width="${isSelected ? 13 : 10}" height="${isSelected ? 13 : 10}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <rect x="4" y="3.5" width="16" height="14.5" rx="3" fill="#ffffff"/>
     <rect x="6.5" y="6" width="11" height="5" rx="1.2" fill="${blue}"/>
@@ -272,17 +238,49 @@ function createSavedPlaceIcon(kind: "home" | "work"): L.DivIcon {
   });
 }
 
+function createRouteEndpointIcon(kind: "origin" | "destination"): L.DivIcon {
+  const bg = kind === "origin" ? "#2563EB" : "#E11D48";
+  const text = kind === "origin" ? "A" : "B";
+  return L.divIcon({
+    className: "rio-route-endpoint",
+    html: `<div style="width:28px;height:28px;border-radius:9999px;background:${bg};color:#ffffff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #ffffff, 0 4px 14px rgba(15,23,42,0.32);">${text}</div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  });
+}
+
+function createRouteLineTagIcon(label: string, color: string): L.DivIcon {
+  const safe = escapeHtml(label);
+  return L.divIcon({
+    className: "rio-route-tag",
+    html: `<div style="display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;border-radius:9999px;background:${color};color:#ffffff;font-weight:800;font-size:11px;line-height:1;white-space:nowrap;box-shadow:0 0 0 2px #ffffff, 0 4px 12px rgba(15,23,42,0.26);">${safe}</div>`,
+    iconSize: [52, 22],
+    iconAnchor: [26, 11],
+  });
+}
+
+function createTransferDotIcon(): L.DivIcon {
+  return L.divIcon({
+    className: "rio-route-transfer",
+    html: `<div style="width:20px;height:20px;border-radius:9999px;background:#F59E0B;color:#ffffff;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2.5px #ffffff, 0 3px 10px rgba(15,23,42,0.28);">⇄</div>`,
+    iconSize: [20, 20],
+    iconAnchor: [10, 10],
+  });
+}
+
 export default function LeafletMapCanvas({
   visibleLineDetails,
   aggregatedStops,
   vehicles,
   lineColors,
-  mapStyle,
   isDark,
   selectedStopId,
   selectedVehicleId,
   userLocation,
   savedPlaces,
+  activeRouteOption,
+  routeOrigin,
+  routeDestination,
   cameraCommand,
   onSelectStop,
   onSelectVehicle,
@@ -292,6 +290,7 @@ export default function LeafletMapCanvas({
   const mapRef = useRef<L.Map | null>(null);
   const baseLayerRef = useRef<L.Layer | null>(null);
   const shapesLayerRef = useRef<L.LayerGroup | null>(null);
+  const plannedRouteLayerRef = useRef<L.LayerGroup | null>(null);
   const stopsLayerRef = useRef<L.LayerGroup | null>(null);
   const placesLayerRef = useRef<L.LayerGroup | null>(null);
   const vehiclesLayerRef = useRef<L.LayerGroup | null>(null);
@@ -323,11 +322,11 @@ export default function LeafletMapCanvas({
       preferCanvas: true,
     });
 
-    const initialLayer = createBaseLayer(mapStyle, isDark);
+    const initialLayer = createAeroNeutralLayer(isDark);
     initialLayer.addTo(map);
     baseLayerRef.current = initialLayer;
 
-    if (mapStyle === "aero-neutral" && supportsWebGL()) {
+    if (supportsWebGL()) {
       map.attributionControl?.addAttribution(
         '<a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OSM</a>'
       );
@@ -335,6 +334,7 @@ export default function LeafletMapCanvas({
     }
 
     shapesLayerRef.current = L.layerGroup().addTo(map);
+    plannedRouteLayerRef.current = L.layerGroup().addTo(map);
     stopsLayerRef.current = L.layerGroup().addTo(map);
     placesLayerRef.current = L.layerGroup().addTo(map);
     userLayerRef.current = L.layerGroup().addTo(map);
@@ -360,7 +360,7 @@ export default function LeafletMapCanvas({
     };
   }, []);
 
-  // Swap base map layer cleanly when style changes
+  // Swap Aero Neutral vector theme cleanly when light/dark toggles
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -377,18 +377,21 @@ export default function LeafletMapCanvas({
       vectorAttrAddedRef.current = false;
     }
 
-    const nextLayer = createBaseLayer(mapStyle, isDark);
+    const nextLayer = createAeroNeutralLayer(isDark);
     nextLayer.addTo(map);
-    if ("bringToBack" in nextLayer && typeof nextLayer.bringToBack === "function") {
+    if (
+      "bringToBack" in nextLayer &&
+      typeof nextLayer.bringToBack === "function"
+    ) {
       nextLayer.bringToBack();
     }
     baseLayerRef.current = nextLayer;
 
-    if (mapStyle === "aero-neutral" && supportsWebGL()) {
+    if (supportsWebGL()) {
       map.attributionControl?.addAttribution(vectorAttr);
       vectorAttrAddedRef.current = true;
     }
-  }, [mapStyle, isDark]);
+  }, [isDark]);
 
   // Handle camera commands (flyTo / fitBounds)
   useEffect(() => {
@@ -409,19 +412,21 @@ export default function LeafletMapCanvas({
       );
     } else if (cameraCommand.type === "bounds" && cameraCommand.bounds) {
       map.fitBounds(cameraCommand.bounds, {
-        paddingTopLeft: [28, 132],
-        paddingBottomRight: [28, 104],
-        maxZoom: 15,
+        paddingTopLeft: [32, 118],
+        paddingBottomRight: [32, 220],
+        maxZoom: 15.5,
         animate: true,
       });
     }
   }, [cameraCommand]);
 
-  // Render route polylines in the exact same consortium color as the bus illustrations
+  // Render route polylines for visible lines (dim slightly when a planned trip route is active)
   useEffect(() => {
     const layer = shapesLayerRef.current;
     if (!layer) return;
     layer.clearLayers();
+
+    const dimmed = Boolean(activeRouteOption);
 
     for (const lineDetail of visibleLineDetails) {
       const color = resolveLineColor(
@@ -430,11 +435,10 @@ export default function LeafletMapCanvas({
       for (const dir of lineDetail.directions) {
         if (dir.shape.length < 2) continue;
 
-        // Clean outer casing adapted to light/dark map background
         L.polyline(dir.shape, {
           color: isDark ? "#0f172a" : "#ffffff",
-          weight: 7,
-          opacity: isDark ? 0.85 : 0.92,
+          weight: dimmed ? 5 : 7,
+          opacity: dimmed ? 0.45 : isDark ? 0.85 : 0.92,
           interactive: false,
           lineCap: "round",
           lineJoin: "round",
@@ -442,15 +446,131 @@ export default function LeafletMapCanvas({
 
         L.polyline(dir.shape, {
           color,
-          weight: 4,
-          opacity: 0.96,
+          weight: dimmed ? 2.8 : 4,
+          opacity: dimmed ? 0.45 : 0.96,
           interactive: false,
           lineCap: "round",
           lineJoin: "round",
         }).addTo(layer);
       }
     }
-  }, [visibleLineDetails, lineColors, isDark]);
+  }, [visibleLineDetails, lineColors, isDark, activeRouteOption]);
+
+  // Render planned transit itinerary (walk dashed lines, colored bus legs, A/B & transfer badges)
+  useEffect(() => {
+    const layer = plannedRouteLayerRef.current;
+    if (!layer) return;
+    layer.clearLayers();
+
+    if (!activeRouteOption) return;
+
+    let transitIdx = 0;
+    for (const leg of activeRouteOption.legs) {
+      if (leg.type === "walk") {
+        L.polyline(
+          [
+            [leg.fromLat, leg.fromLng],
+            [leg.toLat, leg.toLng],
+          ],
+          {
+            color: isDark ? "#94A3B8" : "#475569",
+            weight: 4,
+            opacity: 0.9,
+            dashArray: "5 8",
+            interactive: false,
+            lineCap: "round",
+          }
+        ).addTo(layer);
+      } else {
+        const legColor = resolveLineColor(leg.line, leg.color);
+        const pts: [number, number][] =
+          leg.shape.length >= 2
+            ? leg.shape
+            : [
+                [leg.boardLat, leg.boardLng],
+                [leg.alightLat, leg.alightLng],
+              ];
+
+        // Outer halo
+        L.polyline(pts, {
+          color: isDark ? "#0F172A" : "#FFFFFF",
+          weight: 9.5,
+          opacity: 0.95,
+          interactive: false,
+          lineCap: "round",
+          lineJoin: "round",
+        }).addTo(layer);
+
+        // Main colored transit segment
+        L.polyline(pts, {
+          color: legColor,
+          weight: 5.5,
+          opacity: 1,
+          interactive: false,
+          lineCap: "round",
+          lineJoin: "round",
+        }).addTo(layer);
+
+        // Midpoint line badge pill
+        const midPt = pts[Math.floor(pts.length / 2)];
+        if (midPt) {
+          L.marker(midPt, {
+            icon: createRouteLineTagIcon(
+              leg.mode === "brt" ? `BRT ${leg.line}` : leg.line,
+              legColor
+            ),
+            interactive: false,
+            zIndexOffset: 720,
+          }).addTo(layer);
+        }
+
+        // Boarding & transfer markers
+        if (transitIdx === 0) {
+          L.circleMarker([leg.boardLat, leg.boardLng], {
+            radius: 5.5,
+            color: "#FFFFFF",
+            weight: 2.5,
+            fillColor: legColor,
+            fillOpacity: 1,
+            interactive: false,
+          }).addTo(layer);
+        } else {
+          L.marker([leg.boardLat, leg.boardLng], {
+            icon: createTransferDotIcon(),
+            interactive: false,
+            zIndexOffset: 750,
+          }).addTo(layer);
+        }
+
+        L.circleMarker([leg.alightLat, leg.alightLng], {
+          radius: 5.5,
+          color: "#FFFFFF",
+          weight: 2.5,
+          fillColor: legColor,
+          fillOpacity: 1,
+          interactive: false,
+        }).addTo(layer);
+
+        transitIdx++;
+      }
+    }
+
+    if (routeOrigin) {
+      L.marker([routeOrigin.lat, routeOrigin.lng], {
+        icon: createRouteEndpointIcon("origin"),
+        interactive: false,
+        zIndexOffset: 800,
+      }).addTo(layer);
+    }
+
+    if (routeDestination) {
+      L.marker([routeDestination.lat, routeDestination.lng], {
+        icon: createRouteEndpointIcon("destination"),
+        interactive: false,
+        zIndexOffset: 800,
+      }).addTo(layer);
+    }
+  }, [activeRouteOption, routeOrigin, routeDestination, isDark]);
 
   // Render simple blue bus-stop sign pins on the map
   useEffect(() => {

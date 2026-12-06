@@ -6,7 +6,8 @@ import type {
   AggregatedStop,
   LineDetailData,
   LiveVehicle,
-  MapStyleId,
+  RouteOption,
+  TripPlace,
 } from "@/lib/types";
 import type { UserLocation } from "@/hooks/useGeolocation";
 import type { SavedPlacesState } from "@/hooks/useSavedPlaces";
@@ -25,12 +26,14 @@ interface BusMapProps {
   aggregatedStops: AggregatedStop[];
   vehicles: LiveVehicle[];
   lineColors: Record<string, string>;
-  mapStyle: MapStyleId;
   isDark: boolean;
   selectedStopId: string | null;
   selectedVehicleId: string | null;
   userLocation: UserLocation | null;
   savedPlaces: SavedPlacesState;
+  activeRouteOption: RouteOption | null;
+  routeOrigin: TripPlace | null;
+  routeDestination: TripPlace | null;
   cameraCommand: MapCameraCommand | null;
   onSelectStop: (stop: AggregatedStop) => void;
   onSelectVehicle: (vehicle: LiveVehicle) => void;

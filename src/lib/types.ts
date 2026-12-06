@@ -174,3 +174,85 @@ export interface BusArrivalAlert {
   thresholdMinutes: number;
   createdAt: number;
 }
+
+export interface GeocodeSuggestion {
+  id: string;
+  title: string;
+  subtitle: string;
+  fullAddress: string;
+  lat: number;
+  lng: number;
+}
+
+export interface TripPlace {
+  label: string;
+  lat: number;
+  lng: number;
+  source?: "gps" | "home" | "work" | "address";
+}
+
+export interface RouteWalkLeg {
+  type: "walk";
+  fromName: string;
+  toName: string;
+  fromLat: number;
+  fromLng: number;
+  toLat: number;
+  toLng: number;
+  distanceMeters: number;
+  durationMinutes: number;
+}
+
+export interface RouteTransitLeg {
+  type: "transit";
+  line: string;
+  slug: string;
+  mode: RouteMode;
+  color: string;
+  headsign: string;
+  boardStopId: string;
+  boardStopName: string;
+  boardLat: number;
+  boardLng: number;
+  alightStopId: string;
+  alightStopName: string;
+  alightLat: number;
+  alightLng: number;
+  stopCount: number;
+  distanceKm: number;
+  durationMinutes: number;
+  shape: [number, number][];
+  liveNextBusMinutes?: number | null;
+  liveVehicleOrdem?: string;
+}
+
+export type RouteLeg = RouteWalkLeg | RouteTransitLeg;
+
+export interface RouteOption {
+  id: string;
+  totalMinutes: number;
+  totalWalkMeters: number;
+  transfers: number;
+  lines: string[];
+  legs: RouteLeg[];
+}
+
+export interface RoutePlanResponse {
+  origin: TripPlace;
+  destination: TripPlace;
+  options: RouteOption[];
+  computedAt: number;
+}
+
+export interface ClosestFavoriteBus {
+  line: string;
+  color: string;
+  mode?: RouteMode;
+  headsign: string;
+  etaMinutes: number;
+  distanceKm: number;
+  stopId: string;
+  stopName: string;
+  vehicle: LiveVehicle;
+  fleetClass: FleetClass;
+}

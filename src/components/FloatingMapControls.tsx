@@ -1,195 +1,85 @@
 "use client";
 
-import {
-  Check,
-  Clock,
-  Loader2,
-  Map as MapIcon,
-  Moon,
-  Navigation,
-  Sun,
-} from "lucide-react";
-import { useState } from "react";
+import { Loader2, Moon, Navigation, Search, Sun } from "lucide-react";
 import type { ThemePreference } from "@/lib/theme";
-import type { MapStyleId } from "@/lib/types";
-
-interface MapStyleOption {
-  id: MapStyleId;
-  label: string;
-  description: string;
-  swatch: string;
-}
-
-const BASE_OPTIONS: MapStyleOption[] = [
-  {
-    id: "aero-neutral",
-    label: "Aero Neutro",
-    description: "Limpo e respirável",
-    swatch:
-      "bg-gradient-to-br from-[#F6F6F3] via-[#D7EED3] to-[#CFE6F5] dark:from-[#121A24] dark:via-[#172E28] dark:to-[#0C1E30]",
-  },
-  {
-    id: "esri-topo",
-    label: "Relevo & Praias",
-    description: "Topografia do Rio",
-    swatch: "bg-gradient-to-br from-[#E7EFE4] via-[#CDE4CE] to-[#B7D7EA]",
-  },
-  {
-    id: "esri-satellite",
-    label: "Satélite",
-    description: "Imagem aérea",
-    swatch: "bg-gradient-to-br from-slate-700 via-emerald-900 to-slate-900",
-  },
-];
 
 interface FloatingMapControlsProps {
-  mapStyle: MapStyleId;
-  onChangeMapStyle: (style: MapStyleId) => void;
   isDark: boolean;
   themePreference: ThemePreference;
   onToggleTheme: () => void;
-  onChangeThemePreference: (pref: ThemePreference) => void;
+  isSearchExpanded: boolean;
+  hasActiveRoute: boolean;
+  onToggleSearch: () => void;
   isLocating: boolean;
   hasLocation: boolean;
-  sheetMode: "none" | "stop" | "vehicle" | "tray";
+  sheetMode: "none" | "stop" | "vehicle" | "tray" | "route" | "bubble";
   onLocate: () => void;
 }
 
 export function FloatingMapControls({
-  mapStyle,
-  onChangeMapStyle,
   isDark,
   themePreference,
   onToggleTheme,
-  onChangeThemePreference,
+  isSearchExpanded,
+  hasActiveRoute,
+  onToggleSearch,
   isLocating,
   hasLocation,
   sheetMode,
   onLocate,
 }: FloatingMapControlsProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const hasCartoKey = Boolean(process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim());
-  const options: MapStyleOption[] = hasCartoKey
-    ? [
-        ...BASE_OPTIONS,
-        {
-          id: "carto-positron",
-          label: "Positron",
-          description: "CartoDB clássico",
-          swatch: "bg-gradient-to-br from-slate-100 to-slate-300",
-        },
-      ]
-    : BASE_OPTIONS;
-
   const bottomOffset =
     sheetMode === "stop" || sheetMode === "vehicle"
       ? "calc(min(68dvh, 34rem) + 0.75rem)"
-      : sheetMode === "tray"
-        ? "calc(15.5rem + env(safe-area-inset-bottom, 0px))"
-        : "calc(1.75rem + env(safe-area-inset-bottom, 0px))";
-
-  const sheetIsOpen = sheetMode === "stop" || sheetMode === "vehicle";
+      : sheetMode === "route"
+        ? "calc(min(58dvh, 27rem) + 0.75rem)"
+        : sheetMode === "tray"
+          ? "calc(15.5rem + env(safe-area-inset-bottom, 0px))"
+          : sheetMode === "bubble"
+            ? "calc(5.6rem + env(safe-area-inset-bottom, 0px))"
+            : "calc(1.75rem + env(safe-area-inset-bottom, 0px))";
 
   return (
     <div
-      className="fixed right-3 z-[1042] flex items-end gap-2.5"
+      className="fixed right-3 z-[1042] flex items-end gap-2.5 transition-[bottom] duration-200"
       style={{
         right: "max(0.875rem, env(safe-area-inset-right, 0px))",
         bottom: bottomOffset,
       }}
     >
-      {/* Frosted Map Style & Theme Popover — opens to the LEFT of the capsule when a sheet is open so it never clips at the top on 390x844 */}
-      {menuOpen && (
-        <div
-          role="menu"
-          aria-label="Aparência e estilo do mapa"
-          className={`w-60 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-3xl border border-white/95 bg-white/94 p-2 shadow-[0_12px_36px_rgba(15,23,42,0.14)] backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/94 dark:shadow-[0_14px_40px_rgba(0,0,0,0.45)] ${
-            sheetIsOpen ? "self-end" : "absolute right-0 bottom-[10.25rem]"
+      {/* Apple Maps Liquid Glass Vertical Capsule: Search + Theme + Locate (Map locked to Aero Neutro) */}
+      <div className="flex flex-col items-center rounded-full border border-white/95 bg-white/84 p-1 shadow-[0_8px_28px_rgba(15,23,42,0.11)] backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/84 dark:shadow-[0_8px_28px_rgba(0,0,0,0.4)]">
+        {/* Search / Trip Planner Button */}
+        <button
+          type="button"
+          onClick={onToggleSearch}
+          aria-label={
+            isSearchExpanded
+              ? "Fechar busca de endereço, trajeto ou linha"
+              : "Abrir busca de endereço, trajeto ou linha"
+          }
+          aria-expanded={isSearchExpanded}
+          title="Buscar endereço, trajeto ou linha"
+          className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors active:scale-95 ${
+            isSearchExpanded
+              ? "bg-blue-600 text-white shadow-xs"
+              : "text-slate-700 hover:bg-slate-100/70 dark:text-slate-100 dark:hover:bg-slate-800/80"
           }`}
         >
-          {/* Theme mode selector (Auto 05h-18h | Light | Dark) */}
-          <div className="mb-2 border-b border-slate-100 pb-2 dark:border-slate-800">
-            <span className="block px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Aparência (Auto: 05h–18h)
-            </span>
-            <div className="grid grid-cols-3 gap-1 rounded-2xl bg-slate-100/90 p-1 dark:bg-slate-800/90">
-              {(
-                [
-                  { id: "auto", label: "Auto", Icon: Clock },
-                  { id: "light", label: "Claro", Icon: Sun },
-                  { id: "dark", label: "Escuro", Icon: Moon },
-                ] as const
-              ).map(({ id, label, Icon }) => {
-                const active = themePreference === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={active}
-                    onClick={() => onChangeThemePreference(id)}
-                    className={`flex min-h-[34px] items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition-colors ${
-                      active
-                        ? "bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white"
-                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
-                    }`}
-                  >
-                    <Icon aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <Search aria-hidden="true" className="h-[19px] w-[19px]" />
+          {hasActiveRoute && !isSearchExpanded && (
+            <span
+              aria-hidden="true"
+              className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-blue-500 ring-2 ring-white dark:ring-slate-900"
+            />
+          )}
+        </button>
 
-          <span className="block px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-            Estilo do mapa
-          </span>
-          {options.map((opt) => {
-            const active = opt.id === mapStyle;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                role="menuitemradio"
-                aria-checked={active}
-                onClick={() => {
-                  onChangeMapStyle(opt.id);
-                  setMenuOpen(false);
-                }}
-                className={`flex w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition-colors ${
-                  active
-                    ? "bg-slate-100/90 dark:bg-slate-800"
-                    : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-6 w-6 shrink-0 rounded-full border border-black/10 dark:border-white/15 ${opt.swatch}`}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-semibold text-slate-800 dark:text-slate-100">
-                    {opt.label}
-                  </span>
-                  <span className="block text-[11px] text-slate-400">
-                    {opt.description}
-                  </span>
-                </span>
-                {active && (
-                  <Check
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-[#0A84FF]"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
+        <span
+          aria-hidden="true"
+          className="my-0.5 h-px w-6 bg-slate-200/90 dark:bg-slate-700/80"
+        />
 
-      {/* Apple Maps Liquid Glass Unified Vertical Capsule */}
-      <div className="flex flex-col items-center rounded-full border border-white/95 bg-white/84 p-1 shadow-[0_8px_28px_rgba(15,23,42,0.11)] backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/84 dark:shadow-[0_8px_28px_rgba(0,0,0,0.4)]">
         {/* 1-tap Dark / Light Mode Toggle */}
         <button
           type="button"
@@ -222,34 +112,10 @@ export function FloatingMapControls({
           className="my-0.5 h-px w-6 bg-slate-200/90 dark:bg-slate-700/80"
         />
 
-        {/* Map Style Button */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label="Alterar estilo do mapa e tema"
-          aria-expanded={menuOpen}
-          title="Estilo do mapa e tema"
-          className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors active:scale-95 ${
-            menuOpen
-              ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white"
-              : "text-slate-700 hover:bg-slate-100/70 dark:text-slate-200 dark:hover:bg-slate-800/80"
-          }`}
-        >
-          <MapIcon aria-hidden="true" className="h-[19px] w-[19px]" />
-        </button>
-
-        <span
-          aria-hidden="true"
-          className="my-0.5 h-px w-6 bg-slate-200/90 dark:bg-slate-700/80"
-        />
-
         {/* Geolocation Button */}
         <button
           type="button"
-          onClick={() => {
-            setMenuOpen(false);
-            onLocate();
-          }}
+          onClick={onLocate}
           aria-label="Centralizar na minha localização"
           title="Minha localização"
           className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors active:scale-95 hover:bg-slate-100/70 dark:hover:bg-slate-800/80 ${

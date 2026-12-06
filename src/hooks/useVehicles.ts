@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LiveVehicle, VehiclesApiResponse } from "@/lib/types";
 
-const POLL_INTERVAL_MS = 20_000;
+const POLL_INTERVAL_MS = 10_000;
 
 export function useVehicles(visibleLines: string[]) {
   const [vehicles, setVehicles] = useState<LiveVehicle[]>([]);

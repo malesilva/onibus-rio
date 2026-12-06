@@ -2,6 +2,7 @@ import { classifyVehicle } from "./fleet";
 import { angularDiffDeg, haversineKm, projectPointOnShape } from "./geo";
 import { formatGtfsMinute, getRioTimeContext } from "./schedule";
 import type {
+  ClosestFavoriteBus,
   FleetClass,
   GtfsStop,
   LineDetailData,
@@ -363,4 +364,115 @@ export function getUpcomingStopsForVehicle(
       isTarget: stop.id === targetStopId,
     };
   });
+}
+
+/**
+ * Finds the single closest approaching live bus among the user's favorited lines,
+ * anchored to the nearest stop to `referencePoint` (GPS -> Casa -> Centro do Rio).
+ */
+export function findClosestFavoriteBus(
+  favoriteLines: string[],
+  lineDataMap: Record<string, LineDetailData>,
+  vehicles: LiveVehicle[],
+  referencePoint: { lat: number; lng: number },
+  fleetClassifier: (ordem: string) => FleetClass = classifyVehicle
+): ClosestFavoriteBus | null {
+  if (favoriteLines.length === 0 || vehicles.length === 0) return null;
+
+  const favSet = new Set(favoriteLines.map((l) => l.trim().toUpperCase()));
+  const favVehicles = vehicles.filter((v) => favSet.has(v.line.toUpperCase()));
+  if (favVehicles.length === 0) return null;
+
+  let best: ClosestFavoriteBus | null = null;
+  let bestScore = Infinity;
+
+  // 1. Primary pass: approaching buses heading toward the nearest stop of each favorite line direction
+  for (const favLine of favoriteLines) {
+    const lineData = lineDataMap[favLine];
+    if (!lineData || lineData.directions.length === 0) continue;
+
+    const lineVehicles = favVehicles.filter(
+      (v) => v.line.toUpperCase() === favLine.toUpperCase()
+    );
+    if (lineVehicles.length === 0) continue;
+
+    const checkedStopIds = new Set<string>();
+    for (const dir of lineData.directions) {
+      if (dir.stops.length === 0) continue;
+      let nearestStop: GtfsStop = dir.stops[0];
+      let nearestDistKm = Infinity;
+
+      for (const s of dir.stops) {
+        const d = haversineKm(
+          referencePoint.lat,
+          referencePoint.lng,
+          s.lat,
+          s.lng
+        );
+        if (d < nearestDistKm) {
+          nearestDistKm = d;
+          nearestStop = s;
+        }
+      }
+
+      if (checkedStopIds.has(nearestStop.id)) continue;
+      checkedStopIds.add(nearestStop.id);
+
+      const approaching = getApproachingVehiclesForStop(
+        nearestStop.id,
+        { [lineData.line]: lineData },
+        lineVehicles,
+        fleetClassifier
+      );
+
+      for (const pred of approaching) {
+        if (!pred.vehicle) continue;
+        // Slight preference for stops closer to the user when ETAs tie
+        const score = pred.etaMinutes + Math.min(nearestDistKm, 4) * 0.5;
+        if (score < bestScore) {
+          bestScore = score;
+          best = {
+            line: lineData.line,
+            color: lineData.color,
+            mode: lineData.mode,
+            headsign: pred.headsign || lineData.longName,
+            etaMinutes: pred.etaMinutes,
+            distanceKm: pred.distanceKm ?? 0,
+            stopId: nearestStop.id,
+            stopName: nearestStop.name,
+            vehicle: pred.vehicle,
+            fleetClass: pred.fleetClass ?? fleetClassifier(pred.vehicle.ordem),
+          };
+        }
+      }
+    }
+  }
+
+  if (best) return best;
+
+  // 2. Fallback pass: closest live favorite vehicle even if none is directly approaching the nearest stop
+  for (const vehicle of favVehicles) {
+    const lineData = lineDataMap[vehicle.line];
+    if (!lineData) continue;
+    const eta = calculateVehicleEta(vehicle, lineData, null, referencePoint);
+    if (!eta) continue;
+    const score = eta.etaMinutes + eta.distanceKm * 0.1;
+    if (score < bestScore) {
+      bestScore = score;
+      best = {
+        line: lineData.line,
+        color: lineData.color,
+        mode: lineData.mode,
+        headsign: lineData.longName,
+        etaMinutes: eta.etaMinutes,
+        distanceKm: eta.distanceKm,
+        stopId: eta.targetStop.id,
+        stopName: eta.targetStop.name,
+        vehicle,
+        fleetClass: fleetClassifier(vehicle.ordem),
+      };
+    }
+  }
+
+  return best;
 }

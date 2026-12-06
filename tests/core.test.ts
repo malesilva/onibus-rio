@@ -4,6 +4,7 @@ import GtfsRealtimeBindings from "gtfs-realtime-bindings";
 import {
   calculateEtaMinutes,
   calculateVehicleEta,
+  findClosestFavoriteBus,
   getApproachingVehiclesForStop,
   MIN_FALLBACK_SPEED_KMH,
 } from "../src/lib/eta";
@@ -15,6 +16,7 @@ import {
   inferLineFromRouteId,
   resetVehiclesCacheForTest,
 } from "../src/lib/gtfs-rt-cache";
+import { planRioTransitRoute, type RoutingGraph } from "../src/lib/router";
 import {
   formatGtfsMinute,
   getUpcomingScheduledArrivals,
@@ -210,12 +212,13 @@ describe("Static GTFS Schedule (Rio timezone)", () => {
   });
 });
 
-describe("GTFS-RT Cache (20s TTL) & Line Filtering", () => {
+describe("GTFS-RT Cache (10s TTL) & Line Filtering", () => {
   beforeEach(() => {
     resetVehiclesCacheForTest();
   });
 
-  it("decodes protobuf, caches for 20s, and filters by line", async () => {
+  it("decodes protobuf, caches for 10s, and filters by line", async () => {
+    assert.equal(CACHE_TTL_MS, 10_000);
     const FeedMessage = GtfsRealtimeBindings.transit_realtime.FeedMessage;
     const payload = FeedMessage.encode(
       FeedMessage.create({
@@ -334,5 +337,98 @@ describe("Scheduled Theme (05:00-17:59 light, 18:00-04:59 dark)", () => {
     assert.equal(resolveEffectiveTheme("light", night), "light");
     assert.equal(resolveEffectiveTheme("auto", noon), "light");
     assert.equal(resolveEffectiveTheme("dark", noon), "dark");
+  });
+});
+
+describe("Closest Favorite Bus Bubble & Transit Router", () => {
+  it("picks the closest approaching bus among favorited lines", () => {
+    const closeBus: LiveVehicle = {
+      id: "v-close",
+      ordem: "A29039",
+      line: "474",
+      routeId: "O0474AAA0A0",
+      directionId: 0,
+      lat: -22.912,
+      lng: -43.2,
+      bearing: 180,
+      speedKmh: 24,
+      timestamp: Math.floor(Date.now() / 1000),
+    };
+    const farBus: LiveVehicle = {
+      id: "v-far",
+      ordem: "A29060",
+      line: "474",
+      routeId: "O0474AAA0A0",
+      directionId: 0,
+      lat: -22.901,
+      lng: -43.2,
+      bearing: 180,
+      speedKmh: 20,
+      timestamp: Math.floor(Date.now() / 1000),
+    };
+
+    const closest = findClosestFavoriteBus(
+      ["474"],
+      { "474": sampleLine474 },
+      [farBus, closeBus],
+      { lat: -22.9182, lng: -43.2001 }
+    );
+
+    assert.ok(closest);
+    assert.equal(closest.vehicle.id, "v-close");
+    assert.equal(closest.line, "474");
+    assert.equal(closest.stopId, "S2");
+    assert.equal(closest.fleetClass, "Convencional");
+  });
+
+  it("plans direct and 1-transfer routes cleanly on a transit graph", () => {
+    const miniGraph: RoutingGraph = {
+      stops: [
+        ["STOP_CATUMBI", "Rua Itapiru", -22.9205, -43.1955],
+        ["STOP_SAENS_1", "Saens Peña A", -22.9242, -43.2328],
+        ["STOP_SAENS_2", "Saens Peña B", -22.9245, -43.2331],
+        ["STOP_VP", "Vila da Penha", -22.8438, -43.3102],
+      ],
+      patterns: [
+        {
+          line: "410",
+          slug: "410",
+          dirId: "0",
+          headsign: "Saens Peña",
+          color: "#eab308",
+          mode: "sppo",
+          stops: [
+            [0, 0],
+            [1, 5.2],
+          ],
+        },
+        {
+          line: "629",
+          slug: "629",
+          dirId: "0",
+          headsign: "Irajá",
+          color: "#16a34a",
+          mode: "sppo",
+          stops: [
+            [2, 0],
+            [3, 14.5],
+          ],
+        },
+      ],
+    };
+
+    const options = planRioTransitRoute(
+      miniGraph,
+      { label: "Rua Doutor Agra, 80", lat: -22.9202, lng: -43.1954 },
+      { label: "Vila da Penha", lat: -22.8435, lng: -43.3101 },
+      4,
+      new Date("2026-05-06T15:00:00Z")
+    );
+
+    assert.equal(options.length, 1);
+    assert.equal(options[0].transfers, 1);
+    assert.deepEqual(options[0].lines, ["410", "629"]);
+    const transitLegs = options[0].legs.filter((l) => l.type === "transit");
+    assert.equal(transitLegs.length, 2);
   });
 });

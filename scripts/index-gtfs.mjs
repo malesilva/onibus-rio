@@ -606,6 +606,9 @@ async function main() {
 
   const routesIndex = [];
   const stopToLines = new Map(); // stopId -> { id, name, lat, lng, lines: Set<string> }
+  const graphStopIdx = new Map(); // stopId -> integer index
+  const graphStops = []; // [id, name, lat, lng]
+  const graphPatterns = []; // { line, slug, dirId, headsign, color, mode, stops: [stopIdx, distKm][] }
   let totalStopsIndexed = 0;
 
   for (const group of lineGroups.values()) {
@@ -702,6 +705,30 @@ async function main() {
         stops,
         totalDistKm: Math.round(totalDistKm * 100) / 100,
       });
+
+      if (stops.length >= 2) {
+        const compactStops = stops.map((s) => {
+          let sIdx = graphStopIdx.get(s.id);
+          if (sIdx === undefined) {
+            sIdx = graphStops.length;
+            graphStopIdx.set(s.id, sIdx);
+            graphStops.push([s.id, s.name, s.lat, s.lng]);
+          }
+          return [sIdx, Math.round(s.distKm * 100) / 100];
+        });
+        graphPatterns.push({
+          line: group.line,
+          slug: group.slug,
+          dirId: dirKey,
+          headsign:
+            canonStopEntry?.headsign ||
+            canonShapeEntry?.headsign ||
+            group.longName,
+          color: group.color,
+          mode: group.mode,
+          stops: compactStops,
+        });
+      }
     }
 
     if (directions.length === 0) continue;
@@ -784,6 +811,10 @@ async function main() {
   fs.writeFileSync(
     path.join(OUT_DIR, "stops-index.json"),
     JSON.stringify(stopsIndex)
+  );
+  fs.writeFileSync(
+    path.join(OUT_DIR, "routing-graph.json"),
+    JSON.stringify({ stops: graphStops, patterns: graphPatterns })
   );
   fs.writeFileSync(
     path.join(OUT_DIR, "meta.json"),

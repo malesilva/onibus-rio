@@ -9,7 +9,7 @@ export const GTFS_RT_VEHICLE_POSITIONS_URL =
 export const GTFS_RT_BRT_VEHICLE_POSITIONS_URL =
   "https://dados.mobilidade.rio/gtfs/realtime/brt/vehicle-positions";
 
-export const CACHE_TTL_MS = 20_000;
+export const CACHE_TTL_MS = 10_000;
 
 interface CachedFeed {
   vehicles: LiveVehicle[];
