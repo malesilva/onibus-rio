@@ -2,6 +2,7 @@
 
 import { Heart } from "lucide-react";
 import { resolveLineColor } from "@/lib/line-colors";
+import { getTrafficBadgeMeta } from "@/lib/traffic";
 import type { ClosestFavoriteBus, FleetClass } from "@/lib/types";
 
 interface ClosestFavoriteBubbleProps {
@@ -30,6 +31,7 @@ export function ClosestFavoriteBubble({
 
   const badgeColor = resolveLineColor(closestBus.line, closestBus.color);
   const fleetShort = shortFleetLabel(closestBus.fleetClass);
+  const trafficBadge = getTrafficBadgeMeta(closestBus.trafficStatus);
   const etaText =
     closestBus.etaMinutes <= 1 ? "Agora" : `${closestBus.etaMinutes} min`;
   const distText =
@@ -82,6 +84,11 @@ export function ClosestFavoriteBubble({
           <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
             {distText}
             {fleetShort ? ` · ${fleetShort}` : ""}
+            {trafficBadge ? (
+              <span className="ml-1 font-semibold text-amber-600 dark:text-amber-400">
+                · {trafficBadge.shortLabel}
+              </span>
+            ) : null}
           </p>
         </div>
 

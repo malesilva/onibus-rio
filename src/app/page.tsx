@@ -16,6 +16,7 @@ import { SavedPlaceModal } from "@/components/SavedPlaceModal";
 import { StopBottomSheet } from "@/components/StopBottomSheet";
 import { VehicleDetailCard } from "@/components/VehicleDetailCard";
 import { useBusAlert } from "@/hooks/useBusAlert";
+import { useDropOffAlert } from "@/hooks/useDropOffAlert";
 import { useFavorites } from "@/hooks/useFavorites";
 import {
   FAVORITE_STOP_TAG_LABELS,
@@ -23,6 +24,7 @@ import {
 } from "@/hooks/useFavoriteStops";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useLineData } from "@/hooks/useLineData";
+import { useRecentTrips } from "@/hooks/useRecentTrips";
 import {
   useSavedPlaces,
   type SavedPlace,
@@ -188,6 +190,18 @@ export default function HomePage() {
     locate,
     clearError: clearGeoError,
   } = useGeolocation();
+
+  const {
+    activeDropOff,
+    distanceMeters: dropOffDistanceMeters,
+    gpsError: dropOffGpsError,
+    triggeredDropOff,
+    armDropOff,
+    cancelDropOff,
+    dismissDropOffBanner,
+  } = useDropOffAlert(userLocation);
+
+  const { recentTrips, recordTrip, removeRecentTrip } = useRecentTrips();
 
   const fetchNearbyForPosition = useCallback(
     async (
@@ -458,6 +472,7 @@ export default function HomePage() {
         }
         setRoutePlan(data);
         setSelectedRouteOptionIndex(0);
+        recordTrip(data.origin, data.destination, data.options[0]?.lines);
         if (data.options[0]) {
           setCameraCommand({
             type: "bounds",
@@ -479,7 +494,7 @@ export default function HomePage() {
         setIsPlanningRoute(false);
       }
     },
-    []
+    [recordTrip]
   );
 
   const handleSelectRouteOption = useCallback(
@@ -755,6 +770,11 @@ export default function HomePage() {
         isExpanded={isSearchExpanded}
         initialOrigin={tripOrigin}
         initialDestination={tripDestination}
+        recentTrips={recentTrips}
+        onSelectRecentTrip={(trip) =>
+          handlePlanRoute(trip.origin, trip.destination)
+        }
+        onRemoveRecentTrip={removeRecentTrip}
         onExpandedChange={setIsSearchExpanded}
         onPlanRoute={handlePlanRoute}
         onRequestGpsLocation={handleLocateMe}
@@ -769,48 +789,79 @@ export default function HomePage() {
         onFocusLine={handleFocusLine}
       />
 
-      {/* Triggered Arrival Alert Banner */}
-      {triggeredBanner && (
+      {/* Triggered Arrival or Disembark ("Estou dentro do ônibus") Banner */}
+      {(triggeredDropOff || triggeredBanner) && (
         <div
           className="fixed inset-x-0 z-[1060] mx-auto w-full max-w-md px-3.5"
           style={{
             top: "calc(env(safe-area-inset-top, 0px) + 6.5rem)",
           }}
         >
-          <div
-            role="alert"
-            className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-600 px-4 py-3 text-white shadow-xl shadow-emerald-950/25"
-          >
-            <BellRing
-              aria-hidden="true"
-              className="h-5 w-5 shrink-0 animate-bounce"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold">
-                Ônibus {triggeredBanner.line}{" "}
-                {triggeredBanner.etaMinutes <= 0
-                  ? "chegando agora!"
-                  : `a ${triggeredBanner.etaMinutes} min!`}
-              </p>
-              <p className="truncate text-[11px] text-emerald-100">
-                {triggeredBanner.stopName}
-                {triggeredBanner.ordem ? ` · ${triggeredBanner.ordem}` : ""}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={dismissBanner}
-              aria-label="Fechar alerta de chegada"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+          {triggeredDropOff ? (
+            <div
+              role="alert"
+              className="flex items-center gap-3 rounded-2xl border border-indigo-200 bg-indigo-600 px-4 py-3 text-white shadow-xl shadow-indigo-950/30"
             >
-              <X aria-hidden="true" className="h-4 w-4" />
-            </button>
-          </div>
+              <BellRing
+                aria-hidden="true"
+                className="h-5 w-5 shrink-0 animate-bounce"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold">
+                  Prepare-se para descer! ({triggeredDropOff.distanceMeters} m)
+                </p>
+                <p className="truncate text-[11px] text-indigo-100">
+                  {triggeredDropOff.stopName}
+                  {triggeredDropOff.line ? ` · ${triggeredDropOff.line}` : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={dismissDropOffBanner}
+                aria-label="Fechar aviso de desembarque"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              >
+                <X aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            triggeredBanner && (
+              <div
+                role="alert"
+                className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-600 px-4 py-3 text-white shadow-xl shadow-emerald-950/25"
+              >
+                <BellRing
+                  aria-hidden="true"
+                  className="h-5 w-5 shrink-0 animate-bounce"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold">
+                    Ônibus {triggeredBanner.line}{" "}
+                    {triggeredBanner.etaMinutes <= 0
+                      ? "chegando agora!"
+                      : `a ${triggeredBanner.etaMinutes} min!`}
+                  </p>
+                  <p className="truncate text-[11px] text-emerald-100">
+                    {triggeredBanner.stopName}
+                    {triggeredBanner.ordem ? ` · ${triggeredBanner.ordem}` : ""}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={dismissBanner}
+                  aria-label="Fechar alerta de chegada"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                >
+                  <X aria-hidden="true" className="h-4 w-4" />
+                </button>
+              </div>
+            )
+          )}
         </div>
       )}
 
-      {/* Subtle Live Status & Armed Alert Pill */}
-      {visibleLines.length > 0 &&
+      {/* Subtle Live Status, Armed Arrival Alert & Armed Drop-Off Pill */}
+      {(visibleLines.length > 0 || activeDropOff) &&
         activeSheet === "none" &&
         !routeSheetVisible &&
         !nearbyTrayVisible && (
@@ -823,6 +874,29 @@ export default function HomePage() {
                 : "calc(1.75rem + env(safe-area-inset-bottom, 0px))",
             }}
           >
+            {activeDropOff && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/90 bg-indigo-50/95 py-1 pl-3 pr-1.5 text-xs font-semibold text-indigo-900 shadow-md backdrop-blur-xl dark:border-indigo-800/70 dark:bg-indigo-950/92 dark:text-indigo-200">
+                <BellRing aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                <span className="max-w-[13rem] truncate">
+                  A bordo ·{" "}
+                  {dropOffDistanceMeters !== null
+                    ? dropOffDistanceMeters < 1000
+                      ? `${dropOffDistanceMeters} m`
+                      : `${(dropOffDistanceMeters / 1000).toFixed(1).replace(".", ",")} km`
+                    : "GPS"}{" "}
+                  p/ {activeDropOff.stopName}
+                </span>
+                <button
+                  type="button"
+                  onClick={cancelDropOff}
+                  aria-label="Cancelar aviso de desembarque"
+                  className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-indigo-200/60 dark:hover:bg-indigo-900"
+                >
+                  <X aria-hidden="true" className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
             {activeAlert && (
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-200/90 bg-amber-50/94 py-1 pl-3 pr-1.5 text-xs font-semibold text-amber-900 shadow-md backdrop-blur-xl dark:border-amber-800/70 dark:bg-amber-950/90 dark:text-amber-200">
                 <BellRing aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
@@ -841,7 +915,7 @@ export default function HomePage() {
               </div>
             )}
 
-            {!closestBubbleVisible && (
+            {visibleLines.length > 0 && !closestBubbleVisible && (
               <div className="pointer-events-none inline-flex items-center gap-2 rounded-full border border-white/95 bg-white/84 px-3.5 py-2 text-xs font-medium text-slate-600 shadow-[0_6px_20px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/84 dark:text-slate-300 dark:shadow-[0_6px_20px_rgba(0,0,0,0.35)]">
                 <Radio
                   aria-hidden="true"
@@ -964,7 +1038,9 @@ export default function HomePage() {
       )}
 
       {/* Non-blocking Error Pill */}
-      {(geoError || indexError || vehiclesError) && !triggeredBanner && (
+      {(geoError || dropOffGpsError || indexError || vehiclesError) &&
+        !triggeredBanner &&
+        !triggeredDropOff && (
         <div
           className="fixed inset-x-0 z-[1045] mx-auto w-full max-w-md px-3.5"
           style={{
@@ -980,7 +1056,7 @@ export default function HomePage() {
               className="h-4 w-4 shrink-0 text-rose-500"
             />
             <span className="flex-1">
-              {geoError || indexError || vehiclesError}
+              {geoError || dropOffGpsError || indexError || vehiclesError}
             </span>
             {geoError && (
               <button
@@ -1009,12 +1085,16 @@ export default function HomePage() {
         onLocate={handleLocateMe}
       />
 
-      {/* Step-by-Step Planned Route Sheet (Requirement 3) */}
+      {/* Step-by-Step Planned Route Sheet (Bus + BRT + MetrôRio + SuperVia + Drop-off Alarm) */}
       <RoutePlanSheet
         plan={routePlan}
         selectedOptionIndex={selectedRouteOptionIndex}
         isLoading={isPlanningRoute}
         error={routePlanError}
+        activeDropOff={activeDropOff}
+        dropOffDistanceMeters={dropOffDistanceMeters}
+        onArmDropOff={armDropOff}
+        onCancelDropOff={cancelDropOff}
         onSelectOption={handleSelectRouteOption}
         onTrackRouteLines={(lines) => {
           setRouteTrackedLines(lines);
@@ -1034,12 +1114,14 @@ export default function HomePage() {
         onClose={handleCloseRoutePlan}
       />
 
-      {/* Breathable Stop Bottom Sheet with Favorite Stop & Alerts */}
+      {/* Breathable Stop Bottom Sheet with Favorite Stop, Arrival & Drop-Off Alerts */}
       <StopBottomSheet
         stop={activeSheet === "stop" ? selectedStop : null}
         lineColors={lineColors}
         favoriteStopEntry={selectedStop ? getFavoriteStop(selectedStop.id) : null}
         activeAlert={activeAlert}
+        activeDropOff={activeDropOff}
+        dropOffDistanceMeters={dropOffDistanceMeters}
         realtimeArrivals={stopRealtimeArrivals}
         scheduledArrivals={stopScheduledArrivals}
         isRefreshing={isLoadingVehicles}
@@ -1048,6 +1130,8 @@ export default function HomePage() {
         onUpdateFavoriteStopTag={updateFavoriteStopTag}
         onArmAlert={armAlert}
         onCancelAlert={cancelAlert}
+        onArmDropOff={armDropOff}
+        onCancelDropOff={cancelDropOff}
         onSelectVehicle={handleSelectVehicle}
         onClose={() => setActiveSheet("none")}
       />

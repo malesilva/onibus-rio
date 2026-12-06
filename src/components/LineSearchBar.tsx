@@ -2,8 +2,10 @@
 
 import {
   ArrowLeftRight,
+  ArrowRight,
   ArrowUpDown,
   Briefcase,
+  Clock,
   Eye,
   GraduationCap,
   Heart,
@@ -26,6 +28,7 @@ import type {
   FavoriteStop,
   FavoriteStopTag,
   GeocodeSuggestion,
+  RecentTripEntry,
   RouteIndexEntry,
   TripPlace,
 } from "@/lib/types";
@@ -52,6 +55,9 @@ interface LineSearchBarProps {
   isExpanded: boolean;
   initialOrigin?: TripPlace | null;
   initialDestination?: TripPlace | null;
+  recentTrips: RecentTripEntry[];
+  onSelectRecentTrip: (trip: RecentTripEntry) => void;
+  onRemoveRecentTrip: (id: string) => void;
   onExpandedChange: (open: boolean) => void;
   onPlanRoute: (origin: TripPlace, destination: TripPlace) => void;
   onRequestGpsLocation: () => void;
@@ -114,6 +120,9 @@ export function LineSearchBar({
   isExpanded,
   initialOrigin,
   initialDestination,
+  recentTrips,
+  onSelectRecentTrip,
+  onRemoveRecentTrip,
   onExpandedChange,
   onPlanRoute,
   onRequestGpsLocation,
@@ -898,6 +907,71 @@ export function LineSearchBar({
                           bairro (ex: Rua Doutor Agra, 80, Catumbi).
                         </p>
                       )}
+
+                    {/* Recent Trips History (Improvement 4) */}
+                    {recentTrips.length > 0 && (
+                      <div className="pb-1">
+                        <span className="block px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          Trajetos recentes
+                        </span>
+                        <ul className="space-y-1.5">
+                          {recentTrips.map((trip) => {
+                            const shortOrig =
+                              trip.origin.label.split(",")[0]?.trim() ||
+                              trip.origin.label;
+                            const shortDest =
+                              trip.destination.label.split(",")[0]?.trim() ||
+                              trip.destination.label;
+                            return (
+                              <li
+                                key={trip.id}
+                                className="flex items-center gap-1 rounded-2xl bg-slate-50/90 px-2.5 py-2 dark:bg-slate-800/70"
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    onSelectRecentTrip(trip);
+                                    collapsePanel();
+                                  }}
+                                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                                >
+                                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-slate-500 shadow-2xs dark:bg-slate-900 dark:text-slate-400">
+                                    <Clock
+                                      aria-hidden="true"
+                                      className="h-3.5 w-3.5"
+                                    />
+                                  </span>
+                                  <span className="min-w-0 flex-1">
+                                    <span className="flex items-center gap-1 text-[12.5px] font-semibold text-slate-900 dark:text-slate-100">
+                                      <span className="truncate">{shortOrig}</span>
+                                      <ArrowRight
+                                        aria-hidden="true"
+                                        className="h-3 w-3 shrink-0 text-slate-400"
+                                      />
+                                      <span className="truncate">{shortDest}</span>
+                                    </span>
+                                    {trip.linesSummary &&
+                                      trip.linesSummary.length > 0 && (
+                                        <span className="block truncate text-[11px] font-medium text-blue-600 dark:text-blue-400">
+                                          {trip.linesSummary.join(" → ")}
+                                        </span>
+                                      )}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => onRemoveRecentTrip(trip.id)}
+                                  aria-label={`Remover trajeto recente para ${shortDest}`}
+                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 dark:hover:bg-slate-700"
+                                >
+                                  <X aria-hidden="true" className="h-3.5 w-3.5" />
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
 
                     <span className="block px-2 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                       Seus endereços

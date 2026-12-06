@@ -3,6 +3,7 @@
 import { Bell, BellRing, Bus, Heart, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { resolveLineColor } from "@/lib/line-colors";
+import { getTrafficBadgeMeta } from "@/lib/traffic";
 import type {
   BusArrivalAlert,
   FleetClass,
@@ -180,6 +181,18 @@ export function VehicleDetailCard({
                 <span className="rounded-full bg-slate-100/90 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                   {isStopped ? "Parado · 0 km/h" : `${roundedSpeed} km/h`}
                 </span>
+                {(() => {
+                  const trafficBadge = getTrafficBadgeMeta(
+                    vehicle.trafficStatus
+                  );
+                  return trafficBadge ? (
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${trafficBadge.tone}`}
+                    >
+                      {trafficBadge.label}
+                    </span>
+                  ) : null;
+                })()}
                 <span className="ml-0.5 text-[11px] text-slate-400 dark:text-slate-500">
                   {formatFreshness(vehicle.timestamp)}
                 </span>

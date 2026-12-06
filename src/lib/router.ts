@@ -35,9 +35,30 @@ const WALK_SINUOSITY = 1.22;
 const WALK_SPEED_M_PER_MIN = 75; // ~4.5 km/h
 const BUS_SPEED_KMH = 22;
 const BRT_SPEED_KMH = 30;
+const METRO_SPEED_KMH = 40;
+const TRAIN_SPEED_KMH = 38;
 const INITIAL_WAIT_SPPO_MIN = 4;
 const INITIAL_WAIT_BRT_MIN = 3;
+const INITIAL_WAIT_METRO_MIN = 3;
+const INITIAL_WAIT_TRAIN_MIN = 6;
 const TRANSFER_WAIT_PENALTY_MIN = 6;
+
+function isRailMode(mode: RouteMode): boolean {
+  return mode === "metro" || mode === "train";
+}
+
+function initialWaitMin(mode: RouteMode): number {
+  switch (mode) {
+    case "metro":
+      return INITIAL_WAIT_METRO_MIN;
+    case "train":
+      return INITIAL_WAIT_TRAIN_MIN;
+    case "brt":
+      return INITIAL_WAIT_BRT_MIN;
+    default:
+      return INITIAL_WAIT_SPPO_MIN;
+  }
+}
 
 function getRioHour(now: Date = new Date()): number {
   try {
@@ -91,7 +112,14 @@ function walkMinutes(meters: number): number {
 }
 
 function rideMinutes(distKm: number, mode: RouteMode): number {
-  const speed = mode === "brt" ? BRT_SPEED_KMH : BUS_SPEED_KMH;
+  const speed =
+    mode === "metro"
+      ? METRO_SPEED_KMH
+      : mode === "train"
+        ? TRAIN_SPEED_KMH
+        : mode === "brt"
+          ? BRT_SPEED_KMH
+          : BUS_SPEED_KMH;
   return Math.max(2, Math.round((Math.max(0.2, distKm) / speed) * 60));
 }
 
@@ -275,7 +303,7 @@ export function planRioTransitRoute(
 
   const stopGrid = buildStopGrid(stops);
 
-  // 1. Find candidate origin & destination stops (expand radius if sparse)
+  // 1. Find candidate origin & destination stops (plus slightly wider radius for MetrôRio/SuperVia stations)
   let originStops = findNearbyStopIndices(
     stops,
     stopGrid,
@@ -291,6 +319,19 @@ export function planRioTransitRoute(
       origin.lng,
       1200
     );
+  }
+  const railOriginStops = findNearbyStopIndices(
+    stops,
+    stopGrid,
+    origin.lat,
+    origin.lng,
+    1150
+  );
+  for (const [sIdx, walkM] of railOriginStops.entries()) {
+    const id = stops[sIdx][0];
+    if ((id.startsWith("METRO_") || id.startsWith("TRAIN_")) && !originStops.has(sIdx)) {
+      originStops.set(sIdx, walkM);
+    }
   }
 
   let destStops = findNearbyStopIndices(
@@ -308,6 +349,19 @@ export function planRioTransitRoute(
       destination.lng,
       1300
     );
+  }
+  const railDestStops = findNearbyStopIndices(
+    stops,
+    stopGrid,
+    destination.lat,
+    destination.lng,
+    1250
+  );
+  for (const [sIdx, walkM] of railDestStops.entries()) {
+    const id = stops[sIdx][0];
+    if ((id.startsWith("METRO_") || id.startsWith("TRAIN_")) && !destStops.has(sIdx)) {
+      destStops.set(sIdx, walkM);
+    }
   }
 
   if (originStops.size === 0 || destStops.size === 0) return [];
@@ -394,9 +448,7 @@ export function planRioTransitRoute(
           );
           const totalMin =
             walkMinutes(o.walkM) +
-            (pattern.mode === "brt"
-              ? INITIAL_WAIT_BRT_MIN
-              : INITIAL_WAIT_SPPO_MIN) +
+            initialWaitMin(pattern.mode) +
             rideMinutes(legDistKm, pattern.mode) +
             walkMinutes(d.walkM);
 
@@ -424,8 +476,7 @@ export function planRioTransitRoute(
         const legRideMin = rideMinutes(legDistKm, pattern.mode);
         const oWalkMin = walkMinutes(bestPair.oWalkM);
         const dWalkMin = walkMinutes(bestPair.dWalkM);
-        const waitMin =
-          pattern.mode === "brt" ? INITIAL_WAIT_BRT_MIN : INITIAL_WAIT_SPPO_MIN;
+        const waitMin = initialWaitMin(pattern.mode);
         const totalMin = oWalkMin + waitMin + legRideMin + dWalkMin;
 
         const legs: RouteLeg[] = [];
@@ -519,15 +570,27 @@ export function planRioTransitRoute(
     destWalkMin: number;
   }
 
-  // Keep only top 60 destination patterns (closest walk) to keep latency sub-20ms
+  // Always preserve rail candidates alongside closest bus candidates
   destCandidates.sort((a, b) => a.destWalkM - b.destWalkM);
-  const topDestCandidates = destCandidates.slice(0, 75);
+  const railDestCands = destCandidates.filter((c) =>
+    isRailMode(patterns[c.patternIdx].mode)
+  );
+  const busDestCands = destCandidates
+    .filter((c) => !isRailMode(patterns[c.patternIdx].mode))
+    .slice(0, 75);
+  const topDestCandidates = [...railDestCands, ...busDestCands];
 
   originCandidates.sort((a, b) => a.originWalkM - b.originWalkM);
-  const topOriginCandidates = originCandidates.slice(0, 75);
+  const railOrigCands = originCandidates.filter((c) =>
+    isRailMode(patterns[c.patternIdx].mode)
+  );
+  const busOrigCands = originCandidates
+    .filter((c) => !isRailMode(patterns[c.patternIdx].mode))
+    .slice(0, 75);
+  const topOriginCandidates = [...railOrigCands, ...busOrigCands];
 
   const transferGrid = new Map<string, DestTransferTarget[]>();
-  const TRANSFER_CELL_DEG = 0.0032; // ~350m
+  const TRANSFER_CELL_DEG = 0.0042; // ~460m so bus-to-Metrô/SuperVia hub transfers match cleanly
   const transferCellKey = (lat: number, lng: number) =>
     `${Math.floor(lat / TRANSFER_CELL_DEG)},${Math.floor(lng / TRANSFER_CELL_DEG)}`;
 
@@ -559,13 +622,13 @@ export function planRioTransitRoute(
   }
 
   const MAX_TRANSFER_WALK_M = 340;
+  const MAX_RAIL_TRANSFER_WALK_M = 450;
   const transferBestByPair = new Map<string, ScoredOption>();
 
   for (const oc of topOriginCandidates) {
     const p1 = patterns[oc.patternIdx];
     const oWalkMin = walkMinutes(oc.originWalkM);
-    const wait1Min =
-      p1.mode === "brt" ? INITIAL_WAIT_BRT_MIN : INITIAL_WAIT_SPPO_MIN;
+    const wait1Min = initialWaitMin(p1.mode);
 
     for (let pos1 = oc.boardPos + 1; pos1 < p1.stops.length; pos1++) {
       const sIdx1 = p1.stops[pos1][0];
@@ -591,7 +654,11 @@ export function planRioTransitRoute(
               sIdx1 === target.boardStopIdx2
                 ? 0
                 : haversineKm(stop1[2], stop1[3], stop2[2], stop2[3]) * 1000;
-            if (straightTransferM > MAX_TRANSFER_WALK_M) continue;
+            const maxAllowedTransfer =
+              isRailMode(p1.mode) || isRailMode(p2.mode)
+                ? MAX_RAIL_TRANSFER_WALK_M
+                : MAX_TRANSFER_WALK_M;
+            if (straightTransferM > maxAllowedTransfer) continue;
 
             const transferWalkM =
               straightTransferM === 0
@@ -745,23 +812,41 @@ export function planRioTransitRoute(
   }
 
   // 4. Combine & select diverse top options
+  const fastestDirectTimeByLine = new Map<string, number>();
+  for (const d of directBestByLine.values()) {
+    fastestDirectTimeByLine.set(d.firstLine, d.option.totalMinutes);
+  }
+
   const allCandidates: ScoredOption[] = [
     ...directBestByLine.values(),
-    ...transferBestByPair.values(),
+    ...Array.from(transferBestByPair.values()).filter((cand) => {
+      // Skip redundant transfer that includes a line already offering a faster direct ride
+      return !cand.option.lines.some((line) => {
+        const directMin = fastestDirectTimeByLine.get(baseLineNumber(line));
+        return directMin !== undefined && directMin <= cand.option.totalMinutes + 2;
+      });
+    }),
   ];
   allCandidates.sort((a, b) => a.score - b.score);
 
   const chosen: RouteOption[] = [];
   const firstLineCounts = new Map<string, number>();
+  const secondLineCounts = new Map<string, number>();
 
   for (const cand of allCandidates) {
     if (chosen.length >= maxOptions) break;
-    // Allow at most 2 options starting with the same first bus line for variety
-    const count = firstLineCounts.get(cand.firstLine) ?? 0;
-    if (count >= 2 && allCandidates.length > maxOptions) continue;
+    const count1 = firstLineCounts.get(cand.firstLine) ?? 0;
+    const secondLine = cand.option.lines[1]
+      ? baseLineNumber(cand.option.lines[1])
+      : null;
+    const count2 = secondLine ? (secondLineCounts.get(secondLine) ?? 0) : 0;
+
+    if (count1 >= 2 && allCandidates.length > maxOptions) continue;
+    if (secondLine && count2 >= 2 && allCandidates.length > maxOptions) continue;
 
     chosen.push(cand.option);
-    firstLineCounts.set(cand.firstLine, count + 1);
+    firstLineCounts.set(cand.firstLine, count1 + 1);
+    if (secondLine) secondLineCounts.set(secondLine, count2 + 1);
   }
 
   // If diversity filter left slots unfilled, backfill

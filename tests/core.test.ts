@@ -18,6 +18,10 @@ import {
 } from "../src/lib/gtfs-rt-cache";
 import { planRioTransitRoute, type RoutingGraph } from "../src/lib/router";
 import {
+  annotateVehicleTrafficStatus,
+  type VehicleMotionSample,
+} from "../src/lib/traffic";
+import {
   formatGtfsMinute,
   getUpcomingScheduledArrivals,
 } from "../src/lib/schedule";
@@ -430,5 +434,91 @@ describe("Closest Favorite Bus Bubble & Transit Router", () => {
     assert.deepEqual(options[0].lines, ["410", "629"]);
     const transitLegs = options[0].legs.filter((l) => l.type === "transit");
     assert.equal(transitLegs.length, 2);
+  });
+
+  it("integrates MetrôRio and SuperVia rail lines in route planning", () => {
+    const railGraph: RoutingGraph = {
+      stops: [
+        ["METRO_ESTACIO", "Metrô Estácio", -22.9135, -43.2066],
+        ["METRO_VICENTE", "Metrô Vicente de Carvalho", -22.854, -43.3132],
+        ["BUS_CATUMBI", "Rua Itapiru", -22.9205, -43.1955],
+        ["BUS_ESTACIO", "Estácio", -22.9138, -43.2058],
+      ],
+      patterns: [
+        {
+          line: "202",
+          slug: "202",
+          dirId: "0",
+          headsign: "Estácio",
+          color: "#eab308",
+          mode: "sppo",
+          stops: [
+            [2, 0],
+            [3, 1.5],
+          ],
+        },
+        {
+          line: "Metrô L2",
+          slug: "metro-l2",
+          dirId: "1",
+          headsign: "Pavuna",
+          color: "#16A34A",
+          mode: "metro",
+          stops: [
+            [0, 0],
+            [1, 13.0],
+          ],
+        },
+      ],
+    };
+
+    const options = planRioTransitRoute(
+      railGraph,
+      { label: "Catumbi", lat: -22.9202, lng: -43.1954 },
+      { label: "Vicente de Carvalho", lat: -22.8535, lng: -43.3128 },
+      4,
+      new Date("2026-05-06T15:00:00Z")
+    );
+
+    assert.ok(options.length >= 1);
+    assert.deepEqual(options[0].lines, ["202", "Metrô L2"]);
+    const railLeg = options[0].legs.find(
+      (l) => l.type === "transit" && l.mode === "metro"
+    );
+    assert.ok(railLeg);
+  });
+
+  it("detects slow and stopped/congested buses across consecutive polls without red-light false positives", () => {
+    const tracker = new Map<string, VehicleMotionSample>();
+    const baseBus: LiveVehicle = {
+      id: "v-jam",
+      ordem: "A29039",
+      line: "474",
+      routeId: "O0474AAA0A0",
+      lat: -22.91,
+      lng: -43.2,
+      speedKmh: 0,
+      timestamp: 1000,
+    };
+
+    // First poll at 0 km/h -> flowing (could be brief traffic light)
+    const p1 = annotateVehicleTrafficStatus([baseBus], tracker, 1_000_000);
+    assert.equal(p1[0].trafficStatus, "flowing");
+
+    // 25s later still stopped -> slow
+    const p2 = annotateVehicleTrafficStatus([baseBus], tracker, 1_025_000);
+    assert.equal(p2[0].trafficStatus, "slow");
+
+    // 50s later still stopped -> stopped
+    const p3 = annotateVehicleTrafficStatus([baseBus], tracker, 1_050_000);
+    assert.equal(p3[0].trafficStatus, "stopped");
+
+    // Moves cleanly at 28 km/h -> back to flowing
+    const p4 = annotateVehicleTrafficStatus(
+      [{ ...baseBus, lat: -22.912, speedKmh: 28 }],
+      tracker,
+      1_060_000
+    );
+    assert.equal(p4[0].trafficStatus, "flowing");
   });
 });

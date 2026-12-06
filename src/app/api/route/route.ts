@@ -97,37 +97,39 @@ export async function GET(request: NextRequest) {
     // Collect line details for accurate GTFS shape slicing & live ETA enrichment
     const lineDataByLine: Record<string, LineDetailData> = {};
     const firstLegLines = new Set<string>();
-    const neededModes = new Set<RouteMode>();
+    const neededModes = new Set<"sppo" | "brt">();
 
     for (const option of options) {
       let seenFirstTransit = false;
       for (const leg of option.legs) {
         if (leg.type !== "transit") continue;
-        const detail = loadLineDetail(leg.slug);
-        if (detail) {
-          lineDataByLine[leg.line] = detail;
-          // Slice exact GTFS route shape between board & alight stops
-          const matchingDir =
-            detail.directions.find(
-              (d) =>
-                d.stops.some((s) => s.id === leg.boardStopId) &&
-                d.stops.some((s) => s.id === leg.alightStopId)
-            ) ?? detail.directions[0];
-          if (matchingDir && matchingDir.shape.length >= 2) {
-            leg.shape = sliceShapeBetweenStops(
-              matchingDir.shape,
-              leg.boardLat,
-              leg.boardLng,
-              leg.alightLat,
-              leg.alightLng
-            );
+        const isLiveBusMode = leg.mode === "sppo" || leg.mode === "brt";
+        if (isLiveBusMode) {
+          const detail = loadLineDetail(leg.slug);
+          if (detail) {
+            lineDataByLine[leg.line] = detail;
+            const matchingDir =
+              detail.directions.find(
+                (d) =>
+                  d.stops.some((s) => s.id === leg.boardStopId) &&
+                  d.stops.some((s) => s.id === leg.alightStopId)
+              ) ?? detail.directions[0];
+            if (matchingDir && matchingDir.shape.length >= 2) {
+              leg.shape = sliceShapeBetweenStops(
+                matchingDir.shape,
+                leg.boardLat,
+                leg.boardLng,
+                leg.alightLat,
+                leg.alightLng
+              );
+            }
+          }
+          if (!seenFirstTransit) {
+            firstLegLines.add(leg.line);
+            neededModes.add(leg.mode as "sppo" | "brt");
           }
         }
-        if (!seenFirstTransit) {
-          seenFirstTransit = true;
-          firstLegLines.add(leg.line);
-          neededModes.add(leg.mode);
-        }
+        seenFirstTransit = true;
       }
     }
 

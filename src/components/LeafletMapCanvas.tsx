@@ -112,7 +112,8 @@ function createBusDivIcon(
   color: string,
   bearing: number | undefined,
   isSelected: boolean,
-  isDark: boolean
+  isDark: boolean,
+  isCongested: boolean
 ): L.DivIcon {
   const safeLine = escapeHtml(line);
   const rotation =
@@ -153,9 +154,14 @@ function createBusDivIcon(
     <path d="M6.8 18v2.2M17.2 18v2.2" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>
   </svg>`;
 
+  const trafficDotHtml = isCongested
+    ? `<span style="position:absolute;top:5px;right:4px;width:8px;height:8px;border-radius:9999px;background:#F59E0B;border:1.5px solid #ffffff;box-shadow:0 1px 3px rgba(0,0,0,0.3);"></span>`
+    : "";
+
   const html = `
     <div style="position:relative;width:66px;height:46px;display:flex;align-items:center;justify-content:center;">
       ${arrowHtml}
+      ${trafficDotHtml}
       <div style="
         background:${pillBg};
         color:${pillText};
@@ -482,7 +488,10 @@ export default function LeafletMapCanvas({
           }
         ).addTo(layer);
       } else {
-        const legColor = resolveLineColor(leg.line, leg.color);
+        const legColor =
+          leg.mode === "metro" || leg.mode === "train"
+            ? leg.color
+            : resolveLineColor(leg.line, leg.color);
         const pts: [number, number][] =
           leg.shape.length >= 2
             ? leg.shape
@@ -612,7 +621,8 @@ export default function LeafletMapCanvas({
         color,
         vehicle.bearing,
         isSelected,
-        isDark
+        isDark,
+        vehicle.trafficStatus === "stopped" || vehicle.trafficStatus === "slow"
       );
 
       const existing = existingMap.get(vehicle.id);

@@ -12,9 +12,11 @@ import {
 import { useEffect, useRef } from "react";
 import { FAVORITE_STOP_TAG_LABELS } from "@/hooks/useFavoriteStops";
 import { resolveLineColor } from "@/lib/line-colors";
+import { getTrafficBadgeMeta } from "@/lib/traffic";
 import type {
   AggregatedStop,
   BusArrivalAlert,
+  DropOffAlert,
   FavoriteStop,
   FavoriteStopTag,
   LiveVehicle,
@@ -26,6 +28,8 @@ interface StopBottomSheetProps {
   lineColors: Record<string, string>;
   favoriteStopEntry: FavoriteStop | null;
   activeAlert: BusArrivalAlert | null;
+  activeDropOff: DropOffAlert | null;
+  dropOffDistanceMeters: number | null;
   realtimeArrivals: StopArrivalPrediction[];
   scheduledArrivals: StopArrivalPrediction[];
   isRefreshing: boolean;
@@ -41,6 +45,14 @@ interface StopBottomSheetProps {
     thresholdMinutes?: number;
   }) => void;
   onCancelAlert: () => void;
+  onArmDropOff: (params: {
+    stopName: string;
+    lat: number;
+    lng: number;
+    line?: string;
+    thresholdMeters?: number;
+  }) => void;
+  onCancelDropOff: () => void;
   onSelectVehicle: (vehicle: LiveVehicle) => void;
   onClose: () => void;
 }
@@ -132,6 +144,8 @@ export function StopBottomSheet({
   lineColors,
   favoriteStopEntry,
   activeAlert,
+  activeDropOff,
+  dropOffDistanceMeters,
   realtimeArrivals,
   scheduledArrivals,
   isRefreshing,
@@ -140,6 +154,8 @@ export function StopBottomSheet({
   onUpdateFavoriteStopTag,
   onArmAlert,
   onCancelAlert,
+  onArmDropOff,
+  onCancelDropOff,
   onSelectVehicle,
   onClose,
 }: StopBottomSheetProps) {
@@ -212,6 +228,45 @@ export function StopBottomSheet({
                         {line}
                       </span>
                     ))}
+                    {(() => {
+                      const isDropOffHere =
+                        Boolean(activeDropOff) &&
+                        Math.abs((activeDropOff?.lat ?? 0) - stop.lat) <
+                          0.0005 &&
+                        Math.abs((activeDropOff?.lng ?? 0) - stop.lng) < 0.0005;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isDropOffHere) {
+                              onCancelDropOff();
+                            } else {
+                              onArmDropOff({
+                                stopName: stop.name,
+                                lat: stop.lat,
+                                lng: stop.lng,
+                                line: stop.lines[0],
+                                thresholdMeters: 400,
+                              });
+                            }
+                          }}
+                          className={`inline-flex min-h-[26px] items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                            isDropOffHere
+                              ? "bg-indigo-600 text-white"
+                              : "bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                          }`}
+                        >
+                          <BellRing aria-hidden="true" className="h-3 w-3" />
+                          <span>
+                            {isDropOffHere
+                              ? dropOffDistanceMeters !== null
+                                ? `Descer aqui · ${dropOffDistanceMeters < 1000 ? `${dropOffDistanceMeters}m` : `${(dropOffDistanceMeters / 1000).toFixed(1).replace(".", ",")}km`}`
+                                : "Aviso desembarque ativo"
+                              : "Avisar p/ descer aqui"}
+                          </span>
+                        </button>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
@@ -365,6 +420,18 @@ export function StopBottomSheet({
                                     className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.tone}`}
                                   >
                                     {badge.label}
+                                  </span>
+                                ) : null;
+                              })()}
+                              {(() => {
+                                const trafficBadge = getTrafficBadgeMeta(
+                                  item.trafficStatus
+                                );
+                                return trafficBadge ? (
+                                  <span
+                                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${trafficBadge.tone}`}
+                                  >
+                                    {trafficBadge.shortLabel}
                                   </span>
                                 ) : null;
                               })()}

@@ -4,7 +4,9 @@ export type FleetClass =
   | "Convencional"
   | "Não identificado";
 
-export type RouteMode = "sppo" | "brt";
+export type RouteMode = "sppo" | "brt" | "metro" | "train";
+
+export type VehicleTrafficStatus = "flowing" | "slow" | "stopped";
 
 export type ServiceBucket = "weekday" | "saturday" | "sunday";
 
@@ -69,6 +71,10 @@ export interface LiveVehicle {
   speedKmh: number;
   /** Unix epoch in seconds */
   timestamp: number;
+  /** Client-computed traffic congestion status from consecutive live polls */
+  trafficStatus?: VehicleTrafficStatus;
+  /** Approx seconds vehicle has remained nearly stationary */
+  stoppedSeconds?: number;
 }
 
 export interface VehiclesApiResponse {
@@ -101,6 +107,7 @@ export interface StopArrivalPrediction {
   vehicle?: LiveVehicle;
   fleetClass?: FleetClass;
   usedFallbackSpeed?: boolean;
+  trafficStatus?: VehicleTrafficStatus;
 }
 
 export interface VehicleEtaInfo {
@@ -255,4 +262,23 @@ export interface ClosestFavoriteBus {
   stopName: string;
   vehicle: LiveVehicle;
   fleetClass: FleetClass;
+  trafficStatus?: VehicleTrafficStatus;
+}
+
+export interface DropOffAlert {
+  id: string;
+  stopName: string;
+  lat: number;
+  lng: number;
+  line?: string;
+  thresholdMeters: number;
+  createdAt: number;
+}
+
+export interface RecentTripEntry {
+  id: string;
+  origin: TripPlace;
+  destination: TripPlace;
+  linesSummary?: string[];
+  searchedAt: number;
 }

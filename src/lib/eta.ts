@@ -205,6 +205,7 @@ export function getApproachingVehiclesForStop(
       vehicle,
       fleetClass: fleetClassifier(vehicle.ordem),
       usedFallbackSpeed,
+      trafficStatus: vehicle.trafficStatus,
     });
   }
 
@@ -442,6 +443,7 @@ export function findClosestFavoriteBus(
             stopName: nearestStop.name,
             vehicle: pred.vehicle,
             fleetClass: pred.fleetClass ?? fleetClassifier(pred.vehicle.ordem),
+            trafficStatus: pred.vehicle.trafficStatus,
           };
         }
       }
@@ -470,6 +472,7 @@ export function findClosestFavoriteBus(
         stopName: eta.targetStop.name,
         vehicle,
         fleetClass: fleetClassifier(vehicle.ordem),
+        trafficStatus: vehicle.trafficStatus,
       };
     }
   }

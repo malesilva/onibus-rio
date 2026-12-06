@@ -16,12 +16,14 @@ interface CachedFeed {
   fetchedAt: number;
 }
 
-const feedCacheByMode: Record<RouteMode, CachedFeed | null> = {
+type GtfsRtFeedMode = "sppo" | "brt";
+
+const feedCacheByMode: Record<GtfsRtFeedMode, CachedFeed | null> = {
   sppo: null,
   brt: null,
 };
 
-const inFlightByMode: Record<RouteMode, Promise<CachedFeed> | null> = {
+const inFlightByMode: Record<GtfsRtFeedMode, Promise<CachedFeed> | null> = {
   sppo: null,
   brt: null,
 };
@@ -166,7 +168,7 @@ export function decodeGtfsRtFeed(
 }
 
 export async function fetchAllVehiclesCached(options?: {
-  mode?: RouteMode;
+  mode?: GtfsRtFeedMode;
   fetcher?: (url: string) => Promise<Uint8Array>;
   routeIdMap?: Record<string, string>;
   nowMs?: number;
@@ -176,7 +178,7 @@ export async function fetchAllVehiclesCached(options?: {
   fetchedAt: number;
   cacheHit: boolean;
 }> {
-  const mode: RouteMode = options?.mode ?? "sppo";
+  const mode: GtfsRtFeedMode = options?.mode ?? "sppo";
   const url =
     mode === "brt"
       ? GTFS_RT_BRT_VEHICLE_POSITIONS_URL

@@ -1,6 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  annotateVehicleTrafficStatus,
+  type VehicleMotionSample,
+} from "@/lib/traffic";
 import type { LiveVehicle, VehiclesApiResponse } from "@/lib/types";
 
 const POLL_INTERVAL_MS = 10_000;
@@ -13,6 +17,7 @@ export function useVehicles(visibleLines: string[]) {
 
   const linesKey = visibleLines.slice().sort().join(",");
   const abortRef = useRef<AbortController | null>(null);
+  const motionTrackerRef = useRef<Map<string, VehicleMotionSample>>(new Map());
 
   const fetchVehicles = useCallback(async () => {
     if (!linesKey) {
@@ -39,8 +44,14 @@ export function useVehicles(visibleLines: string[]) {
         throw new Error(`Erro ao atualizar posições (HTTP ${res.status})`);
       }
       const data = (await res.json()) as VehiclesApiResponse;
-      setVehicles(data.vehicles ?? []);
-      setLastUpdatedAt(data.fetchedAt ?? Date.now());
+      const nowMs = Date.now();
+      const annotated = annotateVehicleTrafficStatus(
+        data.vehicles ?? [],
+        motionTrackerRef.current,
+        nowMs
+      );
+      setVehicles(annotated);
+      setLastUpdatedAt(data.fetchedAt ?? nowMs);
       setError(null);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;

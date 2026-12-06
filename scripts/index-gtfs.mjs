@@ -812,6 +812,58 @@ async function main() {
     path.join(OUT_DIR, "stops-index.json"),
     JSON.stringify(stopsIndex)
   );
+
+  // Merge MetrôRio & SuperVia rail stations/lines into routing-graph.json
+  const railNetworkPath = path.resolve(
+    process.cwd(),
+    "src/data/rio-rail-network.json"
+  );
+  if (fs.existsSync(railNetworkPath)) {
+    const railData = JSON.parse(fs.readFileSync(railNetworkPath, "utf8"));
+    let railPatternCount = 0;
+    for (const railLine of railData.lines ?? []) {
+      const addDirection = (stopsList, dirId, headsign) => {
+        let cumDistKm = 0;
+        const compactStops = [];
+        for (let i = 0; i < stopsList.length; i++) {
+          const st = stopsList[i];
+          if (i > 0) {
+            cumDistKm +=
+              haversineKm(
+                stopsList[i - 1].lat,
+                stopsList[i - 1].lng,
+                st.lat,
+                st.lng
+              ) * 1.12;
+          }
+          let sIdx = graphStopIdx.get(st.id);
+          if (sIdx === undefined) {
+            sIdx = graphStops.length;
+            graphStopIdx.set(st.id, sIdx);
+            graphStops.push([st.id, st.name, st.lat, st.lng]);
+          }
+          compactStops.push([sIdx, Math.round(cumDistKm * 100) / 100]);
+        }
+        graphPatterns.push({
+          line: railLine.line,
+          slug: railLine.slug,
+          dirId,
+          headsign,
+          color: railLine.color,
+          mode: railLine.mode,
+          stops: compactStops,
+        });
+        railPatternCount++;
+      };
+
+      addDirection(railLine.stops, "0", railLine.headsign0);
+      addDirection(railLine.stops.slice().reverse(), "1", railLine.headsign1);
+    }
+    console.log(
+      `Merged ${railPatternCount} MetrôRio & SuperVia directions into routing-graph.json`
+    );
+  }
+
   fs.writeFileSync(
     path.join(OUT_DIR, "routing-graph.json"),
     JSON.stringify({ stops: graphStops, patterns: graphPatterns })

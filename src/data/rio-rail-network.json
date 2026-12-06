@@ -1,0 +1,926 @@
+{
+  "lines": [
+    {
+      "line": "Metrô L1",
+      "slug": "metro-l1",
+      "mode": "metro",
+      "color": "#F97316",
+      "headsign0": "Jardim Oceânico / Barra",
+      "headsign1": "Uruguai / Tijuca",
+      "stops": [
+        {
+          "id": "METRO_URUGUAI_TIJUCA",
+          "name": "Metrô Uruguai / Tijuca",
+          "lat": -22.93094,
+          "lng": -43.23825
+        },
+        {
+          "id": "METRO_SAENS_PENA_TIJUCA",
+          "name": "Metrô Saens Peña / Tijuca",
+          "lat": -22.92417,
+          "lng": -43.23257
+        },
+        {
+          "id": "METRO_SAO_FRANCISCO_XAVIER_TIJUCA",
+          "name": "Metrô São Francisco Xavier / Tijuca",
+          "lat": -22.92058,
+          "lng": -43.22367
+        },
+        {
+          "id": "METRO_AFONSO_PENA_TIJUCA",
+          "name": "Metrô Afonso Pena / Tijuca",
+          "lat": -22.91845,
+          "lng": -43.21775
+        },
+        {
+          "id": "METRO_ESTACIO",
+          "name": "Metrô Estácio",
+          "lat": -22.91354,
+          "lng": -43.20657
+        },
+        {
+          "id": "METRO_PRACA_ONZE",
+          "name": "Metrô Praça Onze",
+          "lat": -22.90992,
+          "lng": -43.20028
+        },
+        {
+          "id": "METRO_CENTRAL_DO_BRASIL",
+          "name": "Metrô Central do Brasil",
+          "lat": -22.90461,
+          "lng": -43.19106
+        },
+        {
+          "id": "METRO_PRESIDENTE_VARGAS",
+          "name": "Metrô Presidente Vargas",
+          "lat": -22.90329,
+          "lng": -43.1862
+        },
+        {
+          "id": "METRO_URUGUAIANA",
+          "name": "Metrô Uruguaiana",
+          "lat": -22.90289,
+          "lng": -43.1818
+        },
+        {
+          "id": "METRO_CARIOCA",
+          "name": "Metrô Carioca",
+          "lat": -22.90757,
+          "lng": -43.17804
+        },
+        {
+          "id": "METRO_CINELANDIA",
+          "name": "Metrô Cinelândia",
+          "lat": -22.9109,
+          "lng": -43.17568
+        },
+        {
+          "id": "METRO_GLORIA",
+          "name": "Metrô Glória",
+          "lat": -22.92063,
+          "lng": -43.17662
+        },
+        {
+          "id": "METRO_CATETE",
+          "name": "Metrô Catete",
+          "lat": -22.92595,
+          "lng": -43.17655
+        },
+        {
+          "id": "METRO_LARGO_DO_MACHADO",
+          "name": "Metrô Largo do Machado",
+          "lat": -22.93114,
+          "lng": -43.17768
+        },
+        {
+          "id": "METRO_FLAMENGO",
+          "name": "Metrô Flamengo",
+          "lat": -22.93718,
+          "lng": -43.17854
+        },
+        {
+          "id": "METRO_BOTAFOGO",
+          "name": "Metrô Botafogo",
+          "lat": -22.95037,
+          "lng": -43.1842
+        },
+        {
+          "id": "METRO_CARDEAL_ARCOVERDE",
+          "name": "Metrô Cardeal Arcoverde",
+          "lat": -22.96382,
+          "lng": -43.18137
+        },
+        {
+          "id": "METRO_SIQUEIRA_CAMPOS",
+          "name": "Metrô Siqueira Campos",
+          "lat": -22.96731,
+          "lng": -43.18734
+        },
+        {
+          "id": "METRO_CANTAGALO",
+          "name": "Metrô Cantagalo",
+          "lat": -22.97549,
+          "lng": -43.19446
+        },
+        {
+          "id": "METRO_GENERAL_OSORIO_IPANEMA",
+          "name": "Metrô General Osório / Ipanema",
+          "lat": -22.98212,
+          "lng": -43.19644
+        },
+        {
+          "id": "METRO_NOSSA_SENHORA_DA_PAZ_IPANEMA",
+          "name": "Metrô Nossa Senhora da Paz / Ipanema",
+          "lat": -22.98372,
+          "lng": -43.20602
+        },
+        {
+          "id": "METRO_JARDIM_DE_ALAH_LEBLON",
+          "name": "Metrô Jardim de Alah / Leblon",
+          "lat": -22.98373,
+          "lng": -43.21627
+        },
+        {
+          "id": "METRO_ANTERO_DE_QUENTAL_LEBLON",
+          "name": "Metrô Antero de Quental / Leblon",
+          "lat": -22.98454,
+          "lng": -43.22363
+        },
+        {
+          "id": "METRO_SAO_CONRADO",
+          "name": "Metrô São Conrado",
+          "lat": -22.99123,
+          "lng": -43.25503
+        },
+        {
+          "id": "METRO_JARDIM_OCEANICO_BARRA",
+          "name": "Metrô Jardim Oceânico / Barra",
+          "lat": -23.00683,
+          "lng": -43.31096
+        }
+      ]
+    },
+    {
+      "line": "Metrô L2",
+      "slug": "metro-l2",
+      "mode": "metro",
+      "color": "#16A34A",
+      "headsign0": "Botafogo",
+      "headsign1": "Pavuna",
+      "stops": [
+        {
+          "id": "METRO_PAVUNA",
+          "name": "Metrô Pavuna",
+          "lat": -22.80632,
+          "lng": -43.36548
+        },
+        {
+          "id": "METRO_ENG_RUBENS_PAIVA",
+          "name": "Metrô Eng. Rubens Paiva",
+          "lat": -22.8163,
+          "lng": -43.35848
+        },
+        {
+          "id": "METRO_ACARI_FAZENDA_BOTAFOGO",
+          "name": "Metrô Acari / Fazenda Botafogo",
+          "lat": -22.825,
+          "lng": -43.3493
+        },
+        {
+          "id": "METRO_COELHO_NETO",
+          "name": "Metrô Coelho Neto",
+          "lat": -22.83187,
+          "lng": -43.34292
+        },
+        {
+          "id": "METRO_COLEGIO",
+          "name": "Metrô Colégio",
+          "lat": -22.84266,
+          "lng": -43.33455
+        },
+        {
+          "id": "METRO_IRAJA",
+          "name": "Metrô Irajá",
+          "lat": -22.84802,
+          "lng": -43.32327
+        },
+        {
+          "id": "METRO_VICENTE_DE_CARVALHO",
+          "name": "Metrô Vicente de Carvalho",
+          "lat": -22.85404,
+          "lng": -43.31315
+        },
+        {
+          "id": "METRO_THOMAZ_COELHO",
+          "name": "Metrô Thomaz Coelho",
+          "lat": -22.8626,
+          "lng": -43.30679
+        },
+        {
+          "id": "METRO_ENGENHO_DA_RAINHA",
+          "name": "Metrô Engenho da Rainha",
+          "lat": -22.86792,
+          "lng": -43.29738
+        },
+        {
+          "id": "METRO_INHAUMA",
+          "name": "Metrô Inhaúma",
+          "lat": -22.87457,
+          "lng": -43.28346
+        },
+        {
+          "id": "METRO_DEL_CASTILHO",
+          "name": "Metrô Del Castilho",
+          "lat": -22.87928,
+          "lng": -43.27193
+        },
+        {
+          "id": "METRO_MARIA_DA_GRACA",
+          "name": "Metrô Maria da Graça",
+          "lat": -22.88149,
+          "lng": -43.26019
+        },
+        {
+          "id": "METRO_TRIAGEM",
+          "name": "Metrô Triagem",
+          "lat": -22.89685,
+          "lng": -43.24448
+        },
+        {
+          "id": "METRO_MARACANA",
+          "name": "Metrô Maracanã",
+          "lat": -22.90972,
+          "lng": -43.23389
+        },
+        {
+          "id": "METRO_SAO_CRISTOVAO",
+          "name": "Metrô São Cristóvão",
+          "lat": -22.90969,
+          "lng": -43.22099
+        },
+        {
+          "id": "METRO_CIDADE_NOVA",
+          "name": "Metrô Cidade Nova",
+          "lat": -22.90875,
+          "lng": -43.2063
+        },
+        {
+          "id": "METRO_CENTRAL_DO_BRASIL",
+          "name": "Metrô Central do Brasil",
+          "lat": -22.90461,
+          "lng": -43.19106
+        },
+        {
+          "id": "METRO_PRESIDENTE_VARGAS",
+          "name": "Metrô Presidente Vargas",
+          "lat": -22.90329,
+          "lng": -43.1862
+        },
+        {
+          "id": "METRO_URUGUAIANA",
+          "name": "Metrô Uruguaiana",
+          "lat": -22.90289,
+          "lng": -43.1818
+        },
+        {
+          "id": "METRO_CARIOCA",
+          "name": "Metrô Carioca",
+          "lat": -22.90757,
+          "lng": -43.17804
+        },
+        {
+          "id": "METRO_CINELANDIA",
+          "name": "Metrô Cinelândia",
+          "lat": -22.9109,
+          "lng": -43.17568
+        },
+        {
+          "id": "METRO_GLORIA",
+          "name": "Metrô Glória",
+          "lat": -22.92063,
+          "lng": -43.17662
+        },
+        {
+          "id": "METRO_CATETE",
+          "name": "Metrô Catete",
+          "lat": -22.92595,
+          "lng": -43.17655
+        },
+        {
+          "id": "METRO_LARGO_DO_MACHADO",
+          "name": "Metrô Largo do Machado",
+          "lat": -22.93114,
+          "lng": -43.17768
+        },
+        {
+          "id": "METRO_FLAMENGO",
+          "name": "Metrô Flamengo",
+          "lat": -22.93718,
+          "lng": -43.17854
+        },
+        {
+          "id": "METRO_BOTAFOGO",
+          "name": "Metrô Botafogo",
+          "lat": -22.95037,
+          "lng": -43.1842
+        }
+      ]
+    },
+    {
+      "line": "Trem Deodoro",
+      "slug": "trem-deodoro",
+      "mode": "train",
+      "color": "#DC2626",
+      "headsign0": "Deodoro",
+      "headsign1": "Central do Brasil",
+      "stops": [
+        {
+          "id": "TRAIN_CENTRAL_DO_BRASIL",
+          "name": "Estação Central do Brasil",
+          "lat": -22.90355,
+          "lng": -43.19142
+        },
+        {
+          "id": "TRAIN_PRACA_DA_BANDEIRA",
+          "name": "Estação Praça da Bandeira",
+          "lat": -22.90989,
+          "lng": -43.21296
+        },
+        {
+          "id": "TRAIN_SAO_CRISTOVAO",
+          "name": "Estação São Cristóvão",
+          "lat": -22.90953,
+          "lng": -43.22282
+        },
+        {
+          "id": "TRAIN_MARACANA",
+          "name": "Estação Maracanã",
+          "lat": -22.9093,
+          "lng": -43.23329
+        },
+        {
+          "id": "TRAIN_MANGUEIRA_JAMELAO",
+          "name": "Estação Mangueira / Jamelão",
+          "lat": -22.90851,
+          "lng": -43.23683
+        },
+        {
+          "id": "TRAIN_SAO_FRANCISCO_XAVIER",
+          "name": "Estação São Francisco Xavier",
+          "lat": -22.90234,
+          "lng": -43.24474
+        },
+        {
+          "id": "TRAIN_RIACHUELO",
+          "name": "Estação Riachuelo",
+          "lat": -22.90147,
+          "lng": -43.25551
+        },
+        {
+          "id": "TRAIN_SAMPAIO",
+          "name": "Estação Sampaio",
+          "lat": -22.90198,
+          "lng": -43.26208
+        },
+        {
+          "id": "TRAIN_ENGENHO_NOVO",
+          "name": "Estação Engenho Novo",
+          "lat": -22.90346,
+          "lng": -43.27076
+        },
+        {
+          "id": "TRAIN_MEIER",
+          "name": "Estação Méier",
+          "lat": -22.90173,
+          "lng": -43.27803
+        },
+        {
+          "id": "TRAIN_OLIMPICA_DE_ENGENHO_DE_DENTRO",
+          "name": "Estação Olímpica de Engenho de Dentro",
+          "lat": -22.8956,
+          "lng": -43.29369
+        },
+        {
+          "id": "TRAIN_PIEDADE",
+          "name": "Estação Piedade",
+          "lat": -22.8904,
+          "lng": -43.30966
+        },
+        {
+          "id": "TRAIN_QUINTINO",
+          "name": "Estação Quintino",
+          "lat": -22.88852,
+          "lng": -43.32122
+        },
+        {
+          "id": "TRAIN_CASCADURA",
+          "name": "Estação Cascadura",
+          "lat": -22.88273,
+          "lng": -43.32807
+        },
+        {
+          "id": "TRAIN_MADUREIRA",
+          "name": "Estação Madureira",
+          "lat": -22.87668,
+          "lng": -43.33762
+        },
+        {
+          "id": "TRAIN_OSWALDO_CRUZ",
+          "name": "Estação Oswaldo Cruz",
+          "lat": -22.86919,
+          "lng": -43.35014
+        },
+        {
+          "id": "TRAIN_PREFEITO_BENTO_RIBEIRO",
+          "name": "Estação Prefeito Bento Ribeiro",
+          "lat": -22.86435,
+          "lng": -43.36165
+        },
+        {
+          "id": "TRAIN_MARECHAL_HERMES",
+          "name": "Estação Marechal Hermes",
+          "lat": -22.86077,
+          "lng": -43.37129
+        },
+        {
+          "id": "TRAIN_DEODORO",
+          "name": "Estação Deodoro",
+          "lat": -22.85507,
+          "lng": -43.38353
+        }
+      ]
+    },
+    {
+      "line": "Trem Santa Cruz",
+      "slug": "trem-santa-cruz",
+      "mode": "train",
+      "color": "#0284C7",
+      "headsign0": "Santa Cruz",
+      "headsign1": "Central do Brasil",
+      "stops": [
+        {
+          "id": "TRAIN_CENTRAL_DO_BRASIL",
+          "name": "Estação Central do Brasil",
+          "lat": -22.90355,
+          "lng": -43.19142
+        },
+        {
+          "id": "TRAIN_SAO_CRISTOVAO",
+          "name": "Estação São Cristóvão",
+          "lat": -22.90953,
+          "lng": -43.22282
+        },
+        {
+          "id": "TRAIN_MARACANA",
+          "name": "Estação Maracanã",
+          "lat": -22.9093,
+          "lng": -43.23329
+        },
+        {
+          "id": "TRAIN_OLIMPICA_DE_ENGENHO_DE_DENTRO",
+          "name": "Estação Olímpica de Engenho de Dentro",
+          "lat": -22.8956,
+          "lng": -43.29369
+        },
+        {
+          "id": "TRAIN_MADUREIRA",
+          "name": "Estação Madureira",
+          "lat": -22.87668,
+          "lng": -43.33762
+        },
+        {
+          "id": "TRAIN_DEODORO",
+          "name": "Estação Deodoro",
+          "lat": -22.85507,
+          "lng": -43.38353
+        },
+        {
+          "id": "TRAIN_VILA_MILITAR",
+          "name": "Estação Vila Militar",
+          "lat": -22.86253,
+          "lng": -43.40203
+        },
+        {
+          "id": "TRAIN_MAGALHAES_BASTOS",
+          "name": "Estação Magalhães Bastos",
+          "lat": -22.86808,
+          "lng": -43.41358
+        },
+        {
+          "id": "TRAIN_REALENGO",
+          "name": "Estação Realengo",
+          "lat": -22.87476,
+          "lng": -43.42941
+        },
+        {
+          "id": "TRAIN_MOCIDADE_PADRE_MIGUEL",
+          "name": "Estação Mocidade/Padre Miguel",
+          "lat": -22.87509,
+          "lng": -43.44766
+        },
+        {
+          "id": "TRAIN_GUILHERME_DA_SILVEIRA",
+          "name": "Estação Guilherme da Silveira",
+          "lat": -22.87526,
+          "lng": -43.45668
+        },
+        {
+          "id": "TRAIN_BANGU",
+          "name": "Estação Bangu",
+          "lat": -22.87536,
+          "lng": -43.4657
+        },
+        {
+          "id": "TRAIN_SENADOR_CAMARA",
+          "name": "Estação Senador Camará",
+          "lat": -22.87579,
+          "lng": -43.48611
+        },
+        {
+          "id": "TRAIN_SANTISSIMO",
+          "name": "Estação Santíssimo",
+          "lat": -22.87965,
+          "lng": -43.5114
+        },
+        {
+          "id": "TRAIN_AUGUSTO_VASCONCELOS",
+          "name": "Estação Augusto Vasconcelos",
+          "lat": -22.89304,
+          "lng": -43.5374
+        },
+        {
+          "id": "TRAIN_CAMPO_GRANDE",
+          "name": "Estação Campo Grande",
+          "lat": -22.90227,
+          "lng": -43.56
+        },
+        {
+          "id": "TRAIN_BENJAMIM_DO_MONTE",
+          "name": "Estação Benjamim do Monte",
+          "lat": -22.90629,
+          "lng": -43.58102
+        },
+        {
+          "id": "TRAIN_INHOAIBA",
+          "name": "Estação Inhoaíba",
+          "lat": -22.90901,
+          "lng": -43.59509
+        },
+        {
+          "id": "TRAIN_COSMOS",
+          "name": "Estação Cosmos",
+          "lat": -22.91277,
+          "lng": -43.61445
+        },
+        {
+          "id": "TRAIN_PACIENCIA",
+          "name": "Estação Paciência",
+          "lat": -22.91625,
+          "lng": -43.63247
+        },
+        {
+          "id": "TRAIN_TANCREDO_NEVES",
+          "name": "Estação Tancredo Neves",
+          "lat": -22.91887,
+          "lng": -43.64931
+        },
+        {
+          "id": "TRAIN_SANTA_CRUZ",
+          "name": "Estação Santa Cruz",
+          "lat": -22.91555,
+          "lng": -43.68409
+        }
+      ]
+    },
+    {
+      "line": "Trem Japeri",
+      "slug": "trem-japeri",
+      "mode": "train",
+      "color": "#7C3AED",
+      "headsign0": "Japeri / Nova Iguaçu",
+      "headsign1": "Central do Brasil",
+      "stops": [
+        {
+          "id": "TRAIN_CENTRAL_DO_BRASIL",
+          "name": "Estação Central do Brasil",
+          "lat": -22.90355,
+          "lng": -43.19142
+        },
+        {
+          "id": "TRAIN_SAO_CRISTOVAO",
+          "name": "Estação São Cristóvão",
+          "lat": -22.90953,
+          "lng": -43.22282
+        },
+        {
+          "id": "TRAIN_MARACANA",
+          "name": "Estação Maracanã",
+          "lat": -22.9093,
+          "lng": -43.23329
+        },
+        {
+          "id": "TRAIN_OLIMPICA_DE_ENGENHO_DE_DENTRO",
+          "name": "Estação Olímpica de Engenho de Dentro",
+          "lat": -22.8956,
+          "lng": -43.29369
+        },
+        {
+          "id": "TRAIN_MADUREIRA",
+          "name": "Estação Madureira",
+          "lat": -22.87668,
+          "lng": -43.33762
+        },
+        {
+          "id": "TRAIN_DEODORO",
+          "name": "Estação Deodoro",
+          "lat": -22.85507,
+          "lng": -43.38353
+        },
+        {
+          "id": "TRAIN_RICARDO_DE_ALBUQUERQUE",
+          "name": "Estação Ricardo de Albuquerque",
+          "lat": -22.84038,
+          "lng": -43.39843
+        },
+        {
+          "id": "TRAIN_ANCHIETA",
+          "name": "Estação Anchieta",
+          "lat": -22.8244,
+          "lng": -43.40322
+        },
+        {
+          "id": "TRAIN_OLINDA",
+          "name": "Estação Olinda",
+          "lat": -22.81742,
+          "lng": -43.41001
+        },
+        {
+          "id": "TRAIN_NILOPOLIS",
+          "name": "Estação Nilópolis",
+          "lat": -22.80859,
+          "lng": -43.41501
+        },
+        {
+          "id": "TRAIN_EDSON_PASSOS",
+          "name": "Estação Edson Passos",
+          "lat": -22.79623,
+          "lng": -43.42264
+        },
+        {
+          "id": "TRAIN_MESQUITA",
+          "name": "Estação Mesquita",
+          "lat": -22.78255,
+          "lng": -43.42867
+        },
+        {
+          "id": "TRAIN_PRESIDENTE_JUSCELINO",
+          "name": "Estação Presidente Juscelino",
+          "lat": -22.77002,
+          "lng": -43.43442
+        },
+        {
+          "id": "TRAIN_NOVA_IGUACU",
+          "name": "Estação Nova Iguaçu",
+          "lat": -22.76066,
+          "lng": -43.45009
+        }
+      ]
+    },
+    {
+      "line": "Trem Belford Roxo",
+      "slug": "trem-belford-roxo",
+      "mode": "train",
+      "color": "#0D9488",
+      "headsign0": "Belford Roxo",
+      "headsign1": "Central do Brasil",
+      "stops": [
+        {
+          "id": "TRAIN_CENTRAL_DO_BRASIL",
+          "name": "Estação Central do Brasil",
+          "lat": -22.90355,
+          "lng": -43.19142
+        },
+        {
+          "id": "TRAIN_SAO_CRISTOVAO",
+          "name": "Estação São Cristóvão",
+          "lat": -22.90953,
+          "lng": -43.22282
+        },
+        {
+          "id": "TRAIN_MARACANA",
+          "name": "Estação Maracanã",
+          "lat": -22.9093,
+          "lng": -43.23329
+        },
+        {
+          "id": "TRAIN_TRIAGEM",
+          "name": "Estação Triagem",
+          "lat": -22.89672,
+          "lng": -43.2441
+        },
+        {
+          "id": "TRAIN_JACAREZINHO",
+          "name": "Estação Jacarezinho",
+          "lat": -22.88416,
+          "lng": -43.25506
+        },
+        {
+          "id": "TRAIN_DEL_CASTILHO",
+          "name": "Estação Del Castilho",
+          "lat": -22.8802,
+          "lng": -43.27039
+        },
+        {
+          "id": "TRAIN_PILARES",
+          "name": "Estação Pilares",
+          "lat": -22.88098,
+          "lng": -43.29157
+        },
+        {
+          "id": "TRAIN_TOMAS_COELHO",
+          "name": "Estação Tomás Coelho",
+          "lat": -22.86905,
+          "lng": -43.30528
+        },
+        {
+          "id": "TRAIN_CAVALCANTI",
+          "name": "Estação Cavalcanti",
+          "lat": -22.87454,
+          "lng": -43.31575
+        },
+        {
+          "id": "TRAIN_MERCADAO_DE_MADUREIRA",
+          "name": "Estação Mercadão de Madureira",
+          "lat": -22.87668,
+          "lng": -43.33762
+        },
+        {
+          "id": "TRAIN_ROCHA_MIRANDA",
+          "name": "Estação Rocha Miranda",
+          "lat": -22.85466,
+          "lng": -43.35179
+        },
+        {
+          "id": "TRAIN_HONORIO_GURGEL",
+          "name": "Estação Honório Gurgel",
+          "lat": -22.84962,
+          "lng": -43.35726
+        },
+        {
+          "id": "TRAIN_BARROS_FILHO",
+          "name": "Estação Barros Filho",
+          "lat": -22.83321,
+          "lng": -43.36656
+        },
+        {
+          "id": "TRAIN_COSTA_BARROS",
+          "name": "Estação Costa Barros",
+          "lat": -22.8218,
+          "lng": -43.37026
+        },
+        {
+          "id": "TRAIN_PAVUNA_SAO_JOAO_DE_MERITI",
+          "name": "Estação Pavuna/São João de Meriti",
+          "lat": -22.80561,
+          "lng": -43.36702
+        },
+        {
+          "id": "TRAIN_VILA_ROSALI",
+          "name": "Estação Vila Rosali",
+          "lat": -22.79395,
+          "lng": -43.37533
+        },
+        {
+          "id": "TRAIN_AGOSTINHO_PORTO",
+          "name": "Estação Agostinho Porto",
+          "lat": -22.78864,
+          "lng": -43.38139
+        },
+        {
+          "id": "TRAIN_COELHO_DA_ROCHA",
+          "name": "Estação Coelho da Rocha",
+          "lat": -22.77873,
+          "lng": -43.38735
+        },
+        {
+          "id": "TRAIN_BELFORD_ROXO",
+          "name": "Estação Belford Roxo",
+          "lat": -22.76407,
+          "lng": -43.39982
+        }
+      ]
+    },
+    {
+      "line": "Trem Saracuruna",
+      "slug": "trem-saracuruna",
+      "mode": "train",
+      "color": "#D97706",
+      "headsign0": "Saracuruna / Gramacho",
+      "headsign1": "Central do Brasil",
+      "stops": [
+        {
+          "id": "TRAIN_CENTRAL_DO_BRASIL",
+          "name": "Estação Central do Brasil",
+          "lat": -22.90355,
+          "lng": -43.19142
+        },
+        {
+          "id": "TRAIN_SAO_CRISTOVAO",
+          "name": "Estação São Cristóvão",
+          "lat": -22.90953,
+          "lng": -43.22282
+        },
+        {
+          "id": "TRAIN_MARACANA",
+          "name": "Estação Maracanã",
+          "lat": -22.9093,
+          "lng": -43.23329
+        },
+        {
+          "id": "TRAIN_TRIAGEM",
+          "name": "Estação Triagem",
+          "lat": -22.89672,
+          "lng": -43.2441
+        },
+        {
+          "id": "TRAIN_MANGUINHOS",
+          "name": "Estação Manguinhos",
+          "lat": -22.87968,
+          "lng": -43.25089
+        },
+        {
+          "id": "TRAIN_BONSUCESSO",
+          "name": "Estação Bonsucesso",
+          "lat": -22.86761,
+          "lng": -43.25529
+        },
+        {
+          "id": "TRAIN_RAMOS",
+          "name": "Estação Ramos",
+          "lat": -22.85509,
+          "lng": -43.26009
+        },
+        {
+          "id": "TRAIN_OLARIA",
+          "name": "Estação Olaria",
+          "lat": -22.84719,
+          "lng": -43.26636
+        },
+        {
+          "id": "TRAIN_PENHA",
+          "name": "Estação Penha",
+          "lat": -22.84038,
+          "lng": -43.27863
+        },
+        {
+          "id": "TRAIN_PENHA_CIRCULAR",
+          "name": "Estação Penha Circular",
+          "lat": -22.84038,
+          "lng": -43.27863
+        },
+        {
+          "id": "TRAIN_BRAS_DE_PINA",
+          "name": "Estação Brás de Pina",
+          "lat": -22.83039,
+          "lng": -43.293
+        },
+        {
+          "id": "TRAIN_CORDOVIL",
+          "name": "Estação Cordovil",
+          "lat": -22.82402,
+          "lng": -43.29592
+        },
+        {
+          "id": "TRAIN_PARADA_DE_LUCAS",
+          "name": "Estação Parada de Lucas",
+          "lat": -22.81666,
+          "lng": -43.30074
+        },
+        {
+          "id": "TRAIN_VIGARIO_GERAL",
+          "name": "Estação Vigário Geral",
+          "lat": -22.80526,
+          "lng": -43.30548
+        },
+        {
+          "id": "TRAIN_DUQUE_DE_CAXIAS",
+          "name": "Estação Duque de Caxias",
+          "lat": -22.78717,
+          "lng": -43.30955
+        },
+        {
+          "id": "TRAIN_CORTE_OITO",
+          "name": "Estação Corte Oito",
+          "lat": -22.77238,
+          "lng": -43.3067
+        },
+        {
+          "id": "TRAIN_GRAMACHO",
+          "name": "Estação Gramacho",
+          "lat": -22.75167,
+          "lng": -43.30422
+        }
+      ]
+    }
+  ]
+}
