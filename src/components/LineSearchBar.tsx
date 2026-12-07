@@ -471,39 +471,79 @@ export function LineSearchBar({
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={() =>
-                  savedPlaces.home
-                    ? onSelectSavedPlace(savedPlaces.home)
-                    : onEditSavedPlace("home")
-                }
-                className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-white/95 bg-white/88 px-3 py-1 text-xs font-semibold text-slate-700 shadow-[0_4px_14px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-colors hover:bg-white dark:border-slate-700/80 dark:bg-slate-900/88 dark:text-slate-200"
-              >
-                <Home
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400"
-                />
-                <span>{savedPlaces.home ? "Casa" : "Definir Casa"}</span>
-              </button>
+              {savedPlaces.home ? (
+                <div className="inline-flex shrink-0 items-center rounded-full border border-white/95 bg-white/88 pl-3 pr-1 shadow-[0_4px_14px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/88 dark:shadow-[0_4px_14px_rgba(0,0,0,0.35)]">
+                  <button
+                    type="button"
+                    onClick={() => onSelectSavedPlace(savedPlaces.home!)}
+                    className="flex min-h-[36px] items-center gap-1.5 pr-1 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  >
+                    <Home
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400"
+                    />
+                    <span>Casa</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onEditSavedPlace("home")}
+                    aria-label="Editar endereço de Casa"
+                    title="Editar Casa"
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  >
+                    <Pencil aria-hidden="true" className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onEditSavedPlace("home")}
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-white/95 bg-white/88 px-3 py-1 text-xs font-semibold text-slate-700 shadow-[0_4px_14px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-colors hover:bg-white dark:border-slate-700/80 dark:bg-slate-900/88 dark:text-slate-200"
+                >
+                  <Home
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400"
+                  />
+                  <span>Definir Casa</span>
+                </button>
+              )}
 
-              <button
-                type="button"
-                onClick={() =>
-                  savedPlaces.work
-                    ? onSelectSavedPlace(savedPlaces.work)
-                    : onEditSavedPlace("work")
-                }
-                className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-white/95 bg-white/88 px-3 py-1 text-xs font-semibold text-slate-700 shadow-[0_4px_14px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-colors hover:bg-white dark:border-slate-700/80 dark:bg-slate-900/88 dark:text-slate-200"
-              >
-                <Briefcase
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400"
-                />
-                <span>
-                  {savedPlaces.work ? "Trabalho" : "Definir Trabalho"}
-                </span>
-              </button>
+              {savedPlaces.work ? (
+                <div className="inline-flex shrink-0 items-center rounded-full border border-white/95 bg-white/88 pl-3 pr-1 shadow-[0_4px_14px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/88 dark:shadow-[0_4px_14px_rgba(0,0,0,0.35)]">
+                  <button
+                    type="button"
+                    onClick={() => onSelectSavedPlace(savedPlaces.work!)}
+                    className="flex min-h-[36px] items-center gap-1.5 pr-1 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  >
+                    <Briefcase
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400"
+                    />
+                    <span>Trabalho</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onEditSavedPlace("work")}
+                    aria-label="Editar endereço do Trabalho"
+                    title="Editar Trabalho"
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  >
+                    <Pencil aria-hidden="true" className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onEditSavedPlace("work")}
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-white/95 bg-white/88 px-3 py-1 text-xs font-semibold text-slate-700 shadow-[0_4px_14px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-colors hover:bg-white dark:border-slate-700/80 dark:bg-slate-900/88 dark:text-slate-200"
+                >
+                  <Briefcase
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400"
+                  />
+                  <span>Definir Trabalho</span>
+                </button>
+              )}
           </div>
         )}
 
